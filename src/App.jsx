@@ -31,6 +31,7 @@ import VirtualAppointmentModal from './components/VirtualAppointmentModal';
 import TravelPlanner from './components/TravelPlanner';
 import MyCareTrips from './components/MyCareTrips';
 import CareChatbot from './components/CareChatbot';
+import GuidedTour from './components/GuidedTour';
 import { HOSPITALS_SEED, TREATMENTS_SEED } from './data/seedCatalog';
 
 export default function App() {
@@ -251,7 +252,8 @@ export default function App() {
             </button>
           </nav>
 
-          <div>
+          <div className="flex items-center gap-2">
+            <GuidedTour onNavigateTab={setActiveTab} />
             {user ? (
               <div className="flex items-center gap-2.5">
                 <span className="hidden text-xs font-medium text-slate-600 sm:inline">
