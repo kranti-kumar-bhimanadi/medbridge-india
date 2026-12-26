@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBcpT7AU4TXqpyji5QpsQlcOS7zN_nzHnc",
+  "appId": "1:60258828196:web:f1793d97f9216fa9278b31",
+  "authDomain": "ordinal-quarter-xtpdm.firebaseapp.com",
+  "messagingSenderId": "60258828196",
+  "projectId": "ordinal-quarter-xtpdm",
+  "projectNumber": "60258828196",
+  "storageBucket": "ordinal-quarter-xtpdm.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "medbridge-db"
+}

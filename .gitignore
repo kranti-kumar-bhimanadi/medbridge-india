@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+
+# Home directory / VM environment files
+.android/
+.bash_logout
+.bashrc
+.bun/
+.cache/
+.config/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.npm/
+.profile
+upload/

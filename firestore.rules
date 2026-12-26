@@ -1,0 +1,405 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model & Access Matrix
+// ===============================================================
+//
+// Access Matrix:
+// 1. /hospitals/{hospitalId}
+//    - Public read-only catalog (get, list: true; write: false).
+//    - Seeded server-side via firebase-admin.
+// 2. /treatments/{treatmentId}
+//    - Public read-only catalog (get, list: true; write: false).
+//    - Seeded server-side via firebase-admin.
+// 3. /appointments/{appointmentId}
+//    - Private user-owned virtual consultations.
+//    - get, list, delete: authenticated owner (resource.data.ownerId == request.auth.uid).
+//    - create: authenticated owner (request.resource.data.ownerId == request.auth.uid)
+//      && isValidAppointment(request.resource.data).
+//    - update: authenticated owner (resource.data.ownerId == request.auth.uid)
+//      && isValidAppointment(request.resource.data)
+//      && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'hospitalId', 'treatmentId']).
+// 4. /travelPlans/{planId}
+//    - Private user-owned end-to-end travel & recovery plans.
+//    - get, list, delete: authenticated owner (resource.data.ownerId == request.auth.uid).
+//    - create: authenticated owner (request.resource.data.ownerId == request.auth.uid)
+//      && isValidTravelPlan(request.resource.data).
+//    - update: authenticated owner (resource.data.ownerId == request.auth.uid)
+//      && isValidTravelPlan(request.resource.data)
+//      && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'hospitalId']).
+//
+// Collection: hospitals
+// Document ID: hospitalId (string)
+// Fields:
+//   - id: string (required, max 64)
+//   - name: string (required, max 140)
+//   - city: string (required, max 80)
+//   - state: string (optional, max 80)
+//   - accreditation: string (required, max 80)
+//   - rating: number (optional)
+//   - reviewCount: number (optional)
+//   - specialties: list (optional)
+//   - airportCode: string (required, max 8)
+//   - airportDistanceKm: number (optional)
+//   - internationalDeskPhone: string (optional, max 40)
+//   - languagesSupported: list (optional)
+//   - summary: string (optional, max 600)
+//
+// Collection: treatments
+// Document ID: treatmentId (string)
+// Fields:
+//   - id: string (required, max 64)
+//   - hospitalId: string (required, max 64)
+//   - hospitalName: string (optional, max 140)
+//   - city: string (optional, max 80)
+//   - category: string (required, max 60)
+//   - name: string (required, max 140)
+//   - description: string (optional, max 600)
+//   - indiaCostUsd: number (required)
+//   - usCostUsd: number (optional)
+//   - ukCostUsd: number (optional)
+//   - stayDaysHospital: number (optional)
+//   - recoveryDaysHotel: number (optional)
+//   - successRate: string (optional, max 20)
+//   - doctorName: string (optional, max 100)
+//   - doctorTitle: string (optional, max 140)
+//
+// Collection: appointments
+// Document ID: auto-generated appointmentId
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID
+//   - patientName: string (required, 1..120)
+//   - patientEmail: string (optional, 0..160, valid email if non-empty)
+//   - originCountry: string (required, 1..80)
+//   - hospitalId: string (required, immutable, 1..64)
+//   - hospitalName: string (optional, 1..140)
+//   - treatmentId: string (required, immutable, 1..64)
+//   - treatmentName: string (optional, 1..140)
+//   - doctorName: string (optional, 1..100)
+//   - preferredDate: string (required, YYYY-MM-DD, 1..32)
+//   - preferredSlotUtc: string (optional, 1..40)
+//   - medicalNotes: string (optional, 0..1200)
+//   - videoPlatform: string (optional, in ['Google Meet', 'Zoom', 'Hospital Tele-Portal'])
+//   - status: string (required, in ['Scheduled', 'Cancelled', 'Completed'])
+//   - createdAt: string (required, immutable, ISO 8601, 1..48)
+//
+// Collection: travelPlans
+// Document ID: auto-generated planId
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID
+//   - patientName: string (required, 1..120)
+//   - originCountry: string (required, 1..80)
+//   - originCity: string (optional, 1..80)
+//   - originAirport: string (optional, 1..16)
+//   - destinationCity: string (required, 1..80)
+//   - destinationAirport: string (optional, 1..16)
+//   - hospitalId: string (required, immutable, 1..64)
+//   - hospitalName: string (optional, 1..140)
+//   - treatmentName: string (optional, 1..140)
+//   - arrivalDate: string (required, YYYY-MM-DD, 1..32)
+//   - returnDate: string (required, YYYY-MM-DD, 1..32)
+//   - passengers: number (optional, 1..20)
+//   - outboundFlight: map (optional, strictly validated)
+//   - roadTransfers: map (optional, strictly validated)
+//   - hotelStay: map (optional, strictly validated)
+//   - returnFlight: map (optional, strictly validated)
+//   - totalEstimatedUsd: number (required, 0..1000000)
+//   - status: string (required, in ['Confirmed', 'Draft', 'Cancelled', 'Completed'])
+//   - createdAt: string (required, immutable, ISO 8601, 1..48)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 160 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 48 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidDateOnly(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 32 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidAppointment(data) {
+      return data.keys().hasOnly([
+          'ownerId',
+          'patientName',
+          'patientEmail',
+          'originCountry',
+          'hospitalId',
+          'hospitalName',
+          'treatmentId',
+          'treatmentName',
+          'doctorName',
+          'preferredDate',
+          'preferredSlotUtc',
+          'medicalNotes',
+          'videoPlatform',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasAll([
+          'ownerId',
+          'patientName',
+          'originCountry',
+          'hospitalId',
+          'treatmentId',
+          'preferredDate',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidString(data.ownerId, 1, 128) &&
+        isValidString(data.patientName, 1, 120) &&
+        (!('patientEmail' in data) ||
+          (data.patientEmail is string &&
+            data.patientEmail.size() <= 160 &&
+            (data.patientEmail.size() == 0 || isValidEmail(data.patientEmail)))) &&
+        isValidString(data.originCountry, 1, 80) &&
+        isValidString(data.hospitalId, 1, 64) &&
+        isValidOptionalString(data, 'hospitalName', 1, 140) &&
+        isValidString(data.treatmentId, 1, 64) &&
+        isValidOptionalString(data, 'treatmentName', 1, 140) &&
+        isValidOptionalString(data, 'doctorName', 1, 100) &&
+        isValidDateOnly(data.preferredDate) &&
+        isValidOptionalString(data, 'preferredSlotUtc', 1, 40) &&
+        isValidOptionalString(data, 'medicalNotes', 0, 1200) &&
+        (!('videoPlatform' in data) ||
+          (data.videoPlatform is string &&
+            data.videoPlatform in ['Google Meet', 'Zoom', 'Hospital Tele-Portal'])) &&
+        data.status is string &&
+        data.status in ['Scheduled', 'Cancelled', 'Completed'] &&
+        isValidDateString(data.createdAt);
+    }
+
+    function isValidOutboundFlight(f) {
+      return f is map &&
+        f.keys().hasOnly([
+          'airline',
+          'flightNumber',
+          'departureTime',
+          'arrivalTime',
+          'cabinClass',
+          'estimatedUsd'
+        ]) &&
+        f.keys().hasAll(['airline', 'flightNumber', 'cabinClass', 'estimatedUsd']) &&
+        isValidString(f.airline, 1, 100) &&
+        isValidString(f.flightNumber, 1, 32) &&
+        isValidOptionalString(f, 'departureTime', 1, 48) &&
+        isValidOptionalString(f, 'arrivalTime', 1, 48) &&
+        f.cabinClass is string &&
+        f.cabinClass in ['Economy', 'Premium Economy', 'Business'] &&
+        f.estimatedUsd is number &&
+        f.estimatedUsd >= 0 &&
+        f.estimatedUsd <= 250000;
+    }
+
+    function isValidRoadTransfers(r) {
+      return r is map &&
+        r.keys().hasOnly([
+          'provider',
+          'airportPickupVehicle',
+          'hotelToHospitalDaily',
+          'estimatedLocalTransportUsd',
+          'pickupNotes'
+        ]) &&
+        r.keys().hasAll(['provider', 'airportPickupVehicle', 'estimatedLocalTransportUsd']) &&
+        isValidString(r.provider, 1, 60) &&
+        isValidString(r.airportPickupVehicle, 1, 100) &&
+        isValidOptionalString(r, 'hotelToHospitalDaily', 1, 100) &&
+        r.estimatedLocalTransportUsd is number &&
+        r.estimatedLocalTransportUsd >= 0 &&
+        r.estimatedLocalTransportUsd <= 50000 &&
+        isValidOptionalString(r, 'pickupNotes', 0, 300);
+    }
+
+    function isValidHotelStay(h) {
+      return h is map &&
+        h.keys().hasOnly([
+          'hotelName',
+          'tier',
+          'distanceToHospitalKm',
+          'nights',
+          'nightlyUsd',
+          'totalHotelUsd',
+          'amenities'
+        ]) &&
+        h.keys().hasAll(['hotelName', 'tier', 'nights', 'totalHotelUsd']) &&
+        isValidString(h.hotelName, 1, 160) &&
+        isValidString(h.tier, 1, 100) &&
+        (!('distanceToHospitalKm' in h) ||
+          (h.distanceToHospitalKm is number &&
+            h.distanceToHospitalKm >= 0 &&
+            h.distanceToHospitalKm <= 200)) &&
+        h.nights is number &&
+        h.nights >= 1 &&
+        h.nights <= 365 &&
+        (!('nightlyUsd' in h) ||
+          (h.nightlyUsd is number && h.nightlyUsd >= 0 && h.nightlyUsd <= 50000)) &&
+        h.totalHotelUsd is number &&
+        h.totalHotelUsd >= 0 &&
+        h.totalHotelUsd <= 500000 &&
+        isValidOptionalString(h, 'amenities', 0, 400);
+    }
+
+    function isValidReturnFlight(rf) {
+      return rf is map &&
+        rf.keys().hasOnly([
+          'airline',
+          'flightNumber',
+          'departureTime',
+          'arrivalTime',
+          'fitToFlyCleared',
+          'estimatedUsd'
+        ]) &&
+        rf.keys().hasAll(['airline', 'flightNumber', 'estimatedUsd']) &&
+        isValidString(rf.airline, 1, 100) &&
+        isValidString(rf.flightNumber, 1, 32) &&
+        isValidOptionalString(rf, 'departureTime', 1, 48) &&
+        isValidOptionalString(rf, 'arrivalTime', 1, 48) &&
+        (!('fitToFlyCleared' in rf) || rf.fitToFlyCleared is bool) &&
+        rf.estimatedUsd is number &&
+        rf.estimatedUsd >= 0 &&
+        rf.estimatedUsd <= 250000;
+    }
+
+    function isValidTravelPlan(data) {
+      return data.keys().hasOnly([
+          'ownerId',
+          'patientName',
+          'originCountry',
+          'originCity',
+          'originAirport',
+          'destinationCity',
+          'destinationAirport',
+          'hospitalId',
+          'hospitalName',
+          'treatmentName',
+          'arrivalDate',
+          'returnDate',
+          'passengers',
+          'outboundFlight',
+          'roadTransfers',
+          'hotelStay',
+          'returnFlight',
+          'totalEstimatedUsd',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasAll([
+          'ownerId',
+          'patientName',
+          'originCountry',
+          'destinationCity',
+          'hospitalId',
+          'arrivalDate',
+          'returnDate',
+          'totalEstimatedUsd',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidString(data.ownerId, 1, 128) &&
+        isValidString(data.patientName, 1, 120) &&
+        isValidString(data.originCountry, 1, 80) &&
+        isValidOptionalString(data, 'originCity', 1, 80) &&
+        isValidOptionalString(data, 'originAirport', 1, 16) &&
+        isValidString(data.destinationCity, 1, 80) &&
+        isValidOptionalString(data, 'destinationAirport', 1, 16) &&
+        isValidString(data.hospitalId, 1, 64) &&
+        isValidOptionalString(data, 'hospitalName', 1, 140) &&
+        isValidOptionalString(data, 'treatmentName', 1, 140) &&
+        isValidDateOnly(data.arrivalDate) &&
+        isValidDateOnly(data.returnDate) &&
+        (!('passengers' in data) ||
+          (data.passengers is number && data.passengers >= 1 && data.passengers <= 20)) &&
+        (!('outboundFlight' in data) || isValidOutboundFlight(data.outboundFlight)) &&
+        (!('roadTransfers' in data) || isValidRoadTransfers(data.roadTransfers)) &&
+        (!('hotelStay' in data) || isValidHotelStay(data.hotelStay)) &&
+        (!('returnFlight' in data) || isValidReturnFlight(data.returnFlight)) &&
+        data.totalEstimatedUsd is number &&
+        data.totalEstimatedUsd >= 0 &&
+        data.totalEstimatedUsd <= 1000000 &&
+        data.status is string &&
+        data.status in ['Confirmed', 'Draft', 'Cancelled', 'Completed'] &&
+        isValidDateString(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public read-only catalog of accredited Indian hospitals (seeded via firebase-admin)
+    match /hospitals/{hospitalId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // Public read-only catalog of surgical & medical treatments (seeded via firebase-admin)
+    match /treatments/{treatmentId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // Private user-owned virtual doctor consultations
+    match /appointments/{appointmentId} {
+      allow get, list, delete: if isOwner(resource.data.ownerId);
+      allow create: if isOwner(request.resource.data.ownerId) &&
+                       isValidAppointment(request.resource.data);
+      allow update: if isOwner(resource.data.ownerId) &&
+                       isValidAppointment(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'hospitalId', 'treatmentId']);
+    }
+
+    // Private user-owned end-to-end medical travel & recovery plans
+    match /travelPlans/{planId} {
+      allow get, list, delete: if isOwner(resource.data.ownerId);
+      allow create: if isOwner(request.resource.data.ownerId) &&
+                       isValidTravelPlan(request.resource.data);
+      allow update: if isOwner(resource.data.ownerId) &&
+                       isValidTravelPlan(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'hospitalId']);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

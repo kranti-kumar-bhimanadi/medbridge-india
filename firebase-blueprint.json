@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "Hospital": {
+      "title": "Hospital",
+      "description": "Accredited Indian hospital offering international medical tourism services",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "accreditation": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "specialties": { "type": "array" },
+        "airportCode": { "type": "string", "maxLength": 8 },
+        "airportDistanceKm": { "type": "number" },
+        "internationalDeskPhone": { "type": "string", "maxLength": 40 },
+        "languagesSupported": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["id", "name", "city", "accreditation", "airportCode"]
+    },
+    "Treatment": {
+      "title": "Treatment",
+      "description": "Surgical or medical treatment package with transparent India vs international pricing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "hospitalId": { "type": "string", "maxLength": 64 },
+        "hospitalName": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "indiaCostUsd": { "type": "number" },
+        "usCostUsd": { "type": "number" },
+        "ukCostUsd": { "type": "number" },
+        "stayDaysHospital": { "type": "number" },
+        "recoveryDaysHotel": { "type": "number" },
+        "successRate": { "type": "string", "maxLength": 20 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "doctorTitle": { "type": "string", "maxLength": 140 }
+      },
+      "required": ["id", "hospitalId", "name", "category", "indiaCostUsd"]
+    },
+    "VirtualAppointment": {
+      "title": "VirtualAppointment",
+      "description": "Pre-travel virtual doctor consultation booked by an international patient",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "patientEmail": { "type": "string", "maxLength": 160 },
+        "originCountry": { "type": "string", "maxLength": 80 },
+        "hospitalId": { "type": "string", "maxLength": 64 },
+        "hospitalName": { "type": "string", "maxLength": 140 },
+        "treatmentId": { "type": "string", "maxLength": 64 },
+        "treatmentName": { "type": "string", "maxLength": 140 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "preferredSlotUtc": { "type": "string", "maxLength": 40 },
+        "medicalNotes": { "type": "string", "maxLength": 1200 },
+        "videoPlatform": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 48 }
+      },
+      "required": ["ownerId", "patientName", "originCountry", "hospitalId", "treatmentId", "preferredDate", "status", "createdAt"]
+    },
+    "TravelPlan": {
+      "title": "TravelPlan",
+      "description": "End-to-end medical travel itinerary including flights, Ola/Uber road transfers, recovery hotel, and return journey",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "originCountry": { "type": "string", "maxLength": 80 },
+        "originCity": { "type": "string", "maxLength": 80 },
+        "originAirport": { "type": "string", "maxLength": 16 },
+        "destinationCity": { "type": "string", "maxLength": 80 },
+        "destinationAirport": { "type": "string", "maxLength": 16 },
+        "hospitalId": { "type": "string", "maxLength": 64 },
+        "hospitalName": { "type": "string", "maxLength": 140 },
+        "treatmentName": { "type": "string", "maxLength": 140 },
+        "arrivalDate": { "type": "string", "maxLength": 32 },
+        "returnDate": { "type": "string", "maxLength": 32 },
+        "passengers": { "type": "number" },
+        "outboundFlight": { "type": "object" },
+        "roadTransfers": { "type": "object" },
+        "hotelStay": { "type": "object" },
+        "returnFlight": { "type": "object" },
+        "totalEstimatedUsd": { "type": "number" },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 48 }
+      },
+      "required": ["ownerId", "patientName", "originCountry", "destinationCity", "hospitalId", "arrivalDate", "returnDate", "totalEstimatedUsd", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/hospitals/{hospitalId}": {
+      "schema": "Hospital",
+      "description": "Public catalog of accredited Indian hospitals"
+    },
+    "/treatments/{treatmentId}": {
+      "schema": "Treatment",
+      "description": "Public catalog of surgeries and treatments with pricing"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "VirtualAppointment",
+      "description": "Private user-owned virtual doctor consultation bookings"
+    },
+    "/travelPlans/{planId}": {
+      "schema": "TravelPlan",
+      "description": "Private user-owned end-to-end medical travel and recovery plans"
+    }
+  }
+}

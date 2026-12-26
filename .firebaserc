@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "ordinal-quarter-xtpdm",
+    "production": "ordinal-quarter-xtpdm"
+  }
+}
