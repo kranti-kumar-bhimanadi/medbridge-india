@@ -40,6 +40,7 @@ const HOSPITAL_IMAGES = {
   'kokilaben-mumbai': '/images/hero-care.jpg',
   'manipal-bengaluru': '/images/orthopedic-rehab.jpg',
   'fortis-memorial-delhi': '/images/wellness-recovery.jpg',
+  'aig-hyderabad': '/images/hospital-campus.jpg',
 };
 
 const DOCTOR_CREDENTIALS = {
@@ -66,6 +67,14 @@ const DOCTOR_CREDENTIALS = {
   'Dr. Arvinder Singh Soin': {
     experience: '32+ yrs experience',
     highlight: 'Padma Shri • 4,000+ Liver Transplants',
+  },
+  'Dr. D. Nageshwar Reddy': {
+    experience: '40+ yrs experience',
+    highlight: 'Padma Bhushan • Chairman, AIG Hospitals Hyderabad',
+  },
+  'Dr. Subodh Raju': {
+    experience: '22+ yrs experience',
+    highlight: 'Cranial & Skull-Base Neurosurgery Leader • Hyderabad',
   },
   'Dr. Bina Vasan': {
     experience: '25+ yrs experience',

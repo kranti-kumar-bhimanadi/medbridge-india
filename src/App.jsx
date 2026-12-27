@@ -444,6 +444,9 @@ export default function App() {
       <CareChatbot
         treatments={treatments}
         hospitals={hospitals}
+        onBookVirtual={(treatment, hospital) =>
+          setConsultContext({ treatment, hospital })
+        }
         onSelectTreatment={(treatment, hospital) => {
           setPlannerContext({
             treatment,

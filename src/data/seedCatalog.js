@@ -11,6 +11,7 @@ export const HOSPITALS_SEED = [
     airportCode: 'MAA',
     airportDistanceKm: 18,
     internationalDeskPhone: '+91-44-2829-0200',
+    website: 'https://www.apollohospitals.com/international-patient-services/',
     languagesSupported: ['English', 'Arabic', 'French', 'Russian', 'Swahili', 'Bengali'],
     summary:
       'Flagship quaternary-care hospital with dedicated International Patient Lounge, visa assistance letters, and 24/7 multilingual care coordinators.'
@@ -27,6 +28,7 @@ export const HOSPITALS_SEED = [
     airportCode: 'DEL',
     airportDistanceKm: 19,
     internationalDeskPhone: '+91-124-414-1414',
+    website: 'https://www.medanta.org/international-patients',
     languagesSupported: ['English', 'Arabic', 'Russian', 'Uzbek', 'French', 'Spanish'],
     summary:
       '43-acre multi-super-specialty medical institute 25 minutes from Indira Gandhi International Airport with robotic surgery suites and air-ambulance coordination.'
@@ -43,6 +45,7 @@ export const HOSPITALS_SEED = [
     airportCode: 'BOM',
     airportDistanceKm: 9,
     internationalDeskPhone: '+91-22-4269-6969',
+    website: 'https://www.kokilabenhospital.com/internationalpatients/',
     languagesSupported: ['English', 'Arabic', 'Swahili', 'French', 'German'],
     summary:
       'Full-time specialist system in West Mumbai with intra-operative MRI, dedicated international recovery suites, and rapid airport transfer access.'
@@ -59,6 +62,7 @@ export const HOSPITALS_SEED = [
     airportCode: 'BLR',
     airportDistanceKm: 39,
     internationalDeskPhone: '+91-80-2502-4444',
+    website: 'https://www.manipalhospitals.com/international-patients/',
     languagesSupported: ['English', 'Arabic', 'Somali', 'French', 'Malay'],
     summary:
       'Leading South Indian tertiary center in temperate Bengaluru, ideal for orthopedic rehabilitation, IVF cycles, and minimally invasive spine care.'
@@ -75,9 +79,27 @@ export const HOSPITALS_SEED = [
     airportCode: 'DEL',
     airportDistanceKm: 17,
     internationalDeskPhone: '+91-124-492-1021',
+    website: 'https://www.fortishealthcare.com/international-patients',
     languagesSupported: ['English', 'Arabic', 'Russian', 'Dari', 'French'],
     summary:
       'Center of excellence for bone marrow transplants, neuro-oncology, and cosmetic reconstruction with private international concierge floors.'
+  },
+  {
+    id: 'aig-hyderabad',
+    name: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    accreditation: 'JCI & NABH Accredited',
+    rating: 4.9,
+    reviewCount: 1980,
+    specialties: ['Transplant', 'Oncology', 'Neurosurgery', 'Cardiac'],
+    airportCode: 'HYD',
+    airportDistanceKm: 32,
+    internationalDeskPhone: '+91-40-4244-4222',
+    website: 'https://aighospitals.com/international-patients/',
+    languagesSupported: ['English', 'Arabic', 'Telugu', 'Hindi', 'French', 'Swahili'],
+    summary:
+      'Asia’s premier quaternary center in Hyderabad for robotic GI/HPB surgery, liver transplantation, neurosciences, and express 3-day international diagnostic & surgical evaluations.'
   }
 ];
 
@@ -142,9 +164,9 @@ export const TREATMENTS_SEED = [
     hospitalName: 'Kokilaben Dhirubhai Ambani Hospital',
     city: 'Mumbai',
     category: 'Neurosurgery',
-    name: 'Endoscopic Lumbar Spine Decompression',
+    name: 'Endoscopic Lumbar Spine & Brain Neurosurgery',
     description:
-      'Keyhole micro-discectomy and spinal decompression using intra-operative neuro-navigation for same-week walking.',
+      'Keyhole micro-discectomy, spinal decompression, and cranial neuro-navigation using intra-operative MRI for rapid recovery.',
     indiaCostUsd: 5400,
     usCostUsd: 58000,
     ukCostUsd: 24000,
@@ -189,6 +211,42 @@ export const TREATMENTS_SEED = [
     successRate: '95.0%',
     doctorName: 'Dr. Arvinder Singh Soin',
     doctorTitle: 'Chairman, Liver Transplantation'
+  },
+  {
+    id: 'aig-robotic-gi-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Transplant',
+    name: 'Robotic GI Surgery & Transplant Workup (3-Day Express)',
+    description:
+      'Rapid 3-day international evaluation or da Vinci robotic hepatobiliary/GI procedure with dedicated PA coordination and fast-track diagnostics.',
+    indiaCostUsd: 8400,
+    usCostUsd: 92000,
+    ukCostUsd: 41000,
+    stayDaysHospital: 2,
+    recoveryDaysHotel: 1,
+    successRate: '98.4%',
+    doctorName: 'Dr. D. Nageshwar Reddy',
+    doctorTitle: 'Chairman & Chief of Gastroenterology / Robotic Care'
+  },
+  {
+    id: 'aig-neuro-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Neurosurgery',
+    name: 'Minimally Invasive Neuro & Cranial Surgery',
+    description:
+      'Image-guided neurosurgery, pituitary/skull-base endoscopic surgery, and 24/7 neuro-ICU monitoring in Hyderabad.',
+    indiaCostUsd: 6200,
+    usCostUsd: 74000,
+    ukCostUsd: 31000,
+    stayDaysHospital: 4,
+    recoveryDaysHotel: 7,
+    successRate: '98.0%',
+    doctorName: 'Dr. Subodh Raju',
+    doctorTitle: 'Director, Neurosurgery & Neuro-Spine'
   },
   {
     id: 'ivf-manipal-blr',

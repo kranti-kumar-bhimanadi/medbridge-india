@@ -10,8 +10,9 @@ import {
 } from '../firebase';
 
 const ORIGIN_COUNTRIES = [
-  'United States',
+  'Ireland',
   'United Kingdom',
+  'United States',
   'United Arab Emirates',
   'Saudi Arabia',
   'Kenya',

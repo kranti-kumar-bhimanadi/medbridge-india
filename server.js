@@ -22,71 +22,143 @@ try {
 
 async function ensureCatalogSeeded() {
   if (!adminDb) return { seeded: false, reason: 'admin_unavailable' };
-  const hospSnap = await adminDb.collection('hospitals').limit(1).get();
-  const treatSnap = await adminDb.collection('treatments').limit(1).get();
-  let seededCount = 0;
+  const batch = adminDb.batch();
+  let count = 0;
 
-  if (hospSnap.empty) {
-    const batch = adminDb.batch();
-    for (const h of HOSPITALS_SEED) {
-      batch.set(adminDb.collection('hospitals').doc(h.id), h);
-      seededCount++;
-    }
-    await batch.commit();
+  for (const h of HOSPITALS_SEED) {
+    batch.set(adminDb.collection('hospitals').doc(h.id), h, { merge: true });
+    count++;
+  }
+  for (const t of TREATMENTS_SEED) {
+    batch.set(adminDb.collection('treatments').doc(t.id), t, { merge: true });
+    count++;
   }
 
-  if (treatSnap.empty) {
-    const batch = adminDb.batch();
-    for (const t of TREATMENTS_SEED) {
-      batch.set(adminDb.collection('treatments').doc(t.id), t);
-      seededCount++;
+  await batch.commit();
+  return { seeded: true, count };
+}
+
+function findMatchingTreatments(q) {
+  const normalized = q.replace(/\s+/g, ' ').trim();
+  const compact = q.replace(/\s+/g, '');
+
+  const keywordMap = [
+    {
+      match: () =>
+        compact.includes('neuro') ||
+        normalized.includes('brain') ||
+        normalized.includes('spine') ||
+        normalized.includes('skull'),
+      filter: (t) => t.category === 'Neurosurgery',
+    },
+    {
+      match: () =>
+        normalized.includes('aig') || normalized.includes('hyderabad'),
+      filter: (t) => t.hospitalId === 'aig-hyderabad',
+    },
+    {
+      match: () =>
+        normalized.includes('transplant') || normalized.includes('liver'),
+      filter: (t) => t.category === 'Transplant',
+    },
+    {
+      match: () => normalized.includes('robotic'),
+      filter: (t) =>
+        t.name.toLowerCase().includes('robotic') ||
+        t.description.toLowerCase().includes('robotic'),
+    },
+    {
+      match: () =>
+        normalized.includes('cardiac') ||
+        normalized.includes('heart') ||
+        normalized.includes('bypass') ||
+        normalized.includes('valve'),
+      filter: (t) => t.category === 'Cardiac',
+    },
+    {
+      match: () =>
+        normalized.includes('knee') ||
+        normalized.includes('ortho') ||
+        normalized.includes('joint'),
+      filter: (t) => t.category === 'Orthopedics',
+    },
+    {
+      match: () =>
+        normalized.includes('cancer') ||
+        normalized.includes('oncology') ||
+        normalized.includes('tumor'),
+      filter: (t) => t.category === 'Oncology',
+    },
+    {
+      match: () =>
+        normalized.includes('ivf') || normalized.includes('fertility'),
+      filter: (t) => t.category === 'Fertility & IVF',
+    },
+    {
+      match: () =>
+        normalized.includes('dental') || normalized.includes('implant'),
+      filter: (t) => t.category === 'Dental & Cosmetic',
+    },
+  ];
+
+  for (const rule of keywordMap) {
+    if (rule.match()) {
+      const hits = TREATMENTS_SEED.filter(rule.filter);
+      if (hits.length > 0) return hits;
     }
-    await batch.commit();
   }
 
-  return { seeded: true, count: seededCount };
+  return TREATMENTS_SEED.filter(
+    (t) =>
+      normalized.includes(t.doctorName.toLowerCase()) ||
+      normalized.includes(t.hospitalName.toLowerCase()) ||
+      normalized.includes(t.city.toLowerCase()) ||
+      normalized.includes(t.category.toLowerCase())
+  );
 }
 
 function buildConciergeReply(message) {
   const q = String(message || '').toLowerCase();
+  const matches = findMatchingTreatments(q);
 
-  // Match specific treatments or specialties
-  const matchedTreatment = TREATMENTS_SEED.find(
-    (t) =>
-      q.includes(t.category.toLowerCase()) ||
-      q.includes(t.name.toLowerCase()) ||
-      q.includes(t.doctorName.toLowerCase()) ||
-      (q.includes('heart') && t.category === 'Cardiac') ||
-      (q.includes('bypass') && t.id.includes('cabg')) ||
-      (q.includes('valve') && t.id.includes('tavr')) ||
-      (q.includes('knee') && t.category === 'Orthopedics') ||
-      (q.includes('spine') && t.category === 'Neurosurgery') ||
-      (q.includes('cancer') && t.category === 'Oncology') ||
-      (q.includes('tumor') && t.category === 'Oncology') ||
-      (q.includes('liver') && t.category === 'Transplant') ||
-      (q.includes('ivf') && t.category === 'Fertility & IVF') ||
-      (q.includes('dental') && t.category === 'Dental & Cosmetic') ||
-      (q.includes('implant') && t.category === 'Dental & Cosmetic')
-  );
+  if (matches.length > 0) {
+    const primary = matches[0];
+    const primaryHospital = HOSPITALS_SEED.find((h) => h.id === primary.hospitalId);
+    const lines = matches.slice(0, 3).map((t) => {
+      const hosp = HOSPITALS_SEED.find((h) => h.id === t.hospitalId);
+      const nights = (t.stayDaysHospital || 5) + (t.recoveryDaysHotel || 10);
+      const estAllIn = t.indiaCostUsd + 1400 + nights * 85;
+      return `• ${t.doctorName} (${t.doctorTitle}) — ${t.hospitalName}, ${t.city}\n  Procedure: ${t.name} ($${t.indiaCostUsd.toLocaleString()} surgery | ~$${estAllIn.toLocaleString()} est. all-in)\n  Intl. Desk / PA: ${hosp?.internationalDeskPhone || ''}`;
+    });
 
-  if (matchedTreatment) {
-    const totalNights =
-      matchedTreatment.stayDaysHospital + matchedTreatment.recoveryDaysHotel;
-    const estAllIn = matchedTreatment.indiaCostUsd + 1400 + totalNights * 85;
-    const savings = matchedTreatment.usCostUsd - estAllIn;
     return {
-      reply: `For **${matchedTreatment.name}** at **${matchedTreatment.hospitalName}** (${matchedTreatment.city}), the lead specialist is **${matchedTreatment.doctorName}** (${matchedTreatment.doctorTitle}, ${matchedTreatment.successRate} success rate).\n\n• **Surgery Package:** $${matchedTreatment.indiaCostUsd.toLocaleString()}\n• **Est. All-In Budget (Surgery + Flights + Ola/Uber + ${totalNights}d Stay):** ~$${estAllIn.toLocaleString()}\n• **Estimated Savings vs. US:** ~$${savings.toLocaleString()}`,
+      reply: `Here are the top specialist & hospital matches for your query:\n\n${lines.join('\n\n')}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
+      hospitalLink: primaryHospital?.website || null,
+      hospitalName: primaryHospital?.name || primary.hospitalName,
+      deskPhone: primaryHospital?.internationalDeskPhone || null,
       suggestedAction: {
         type: 'plan_treatment',
-        treatmentId: matchedTreatment.id,
-        label: `Plan ${matchedTreatment.category} Trip`,
+        treatmentId: primary.id,
+        label: `Plan Trip to ${primary.city}`,
+      },
+      consultAction: {
+        type: 'book_virtual',
+        treatmentId: primary.id,
+        label: `Virtual Consult: ${primary.doctorName}`,
       },
     };
   }
 
-  if (q.includes('ola') || q.includes('uber') || q.includes('rapido') || q.includes('road') || q.includes('taxi') || q.includes('airport')) {
+  if (
+    q.includes('ola') ||
+    q.includes('uber') ||
+    q.includes('rapido') ||
+    q.includes('road') ||
+    q.includes('taxi') ||
+    q.includes('airport')
+  ) {
     return {
-      reply: `We coordinate door-to-door ground transport in India through **Uber Premier**, **Ola Prime / Care SUV**, and **Rapido**:\n\n• **Airport Pickup:** Meet-and-greet at DEL, BOM, MAA, or BLR International Arrivals (~$18–$30).\n• **Daily Hospital & Errand Rides:** Pre-planned Uber, Ola, and Rapido rides between your recovery hotel, hospital, and pharmacies (~$12–$22/day).\n• **Direct Partner Links:** In the Unified Planner, you can launch Uber, Ola, or Rapido directly to book your ride.`,
+      reply: `We coordinate door-to-door ground transport in India through Uber Premier, Ola Prime / Care SUV, and Rapido:\n\n• Airport Pickup: Meet-and-greet at DEL, BOM, MAA, BLR, or HYD International Arrivals (~$18–$30).\n• Daily Hospital & Errand Rides: Pre-planned Uber, Ola, and Rapido rides between your recovery hotel, hospital, and pharmacies (~$12–$22/day).\n• Direct Partner Links: Launch Uber, Ola, or Rapido directly from the Unified Planner.`,
       suggestedAction: {
         type: 'open_planner',
         label: 'Open Travel & Road Planner',
@@ -94,28 +166,32 @@ function buildConciergeReply(message) {
     };
   }
 
-  if (q.includes('hotel') || q.includes('stay') || q.includes('food') || q.includes('meal') || q.includes('flight') || q.includes('budget')) {
+  if (
+    q.includes('ireland') ||
+    q.includes('dublin') ||
+    q.includes('uk') ||
+    q.includes('london') ||
+    q.includes('3 day') ||
+    q.includes('3-day') ||
+    q.includes('hotel') ||
+    q.includes('stay') ||
+    q.includes('food') ||
+    q.includes('meal') ||
+    q.includes('flight') ||
+    q.includes('budget')
+  ) {
     return {
-      reply: `Every end-to-end budget covers your full trip from home and back:\n1. **Surgery & Hospital Stay:** $3,400 – $28,500 (65%–85% less than US/UK).\n2. **Round-Trip Flights:** ~$390 – $1,840 depending on origin & cabin.\n3. **Ola, Uber & Rapido Transfers:** ~$120 – $350 for airport + daily rides.\n4. **Recovery Hotel & Therapeutic Food:** $62–$165/night hotel + $14–$25/day meals.\n\nYou can book directly via **Google Flights, Skyscanner, MakeMyTrip, EaseMyTrip, Booking.com, Agoda, Uber, Ola, Rapido, and Zomato** inside the planner.`,
+      reply: `Yes—you can plan a complete end-to-end trip from Ireland (Dublin DUB) or the UK (London LHR / Manchester MAN) to India and back, including 3-day express diagnostic/robotic visits to AIG Hospitals, Hyderabad:\n\n1. Flights: Dublin/London -> Hyderabad (HYD) & return.\n2. Road Rides: Ola, Uber & Rapido from HYD airport to Gachibowli (~32 km).\n3. Recovery Hotel & Food: Select 3-Day Express (3 nights) + therapeutic meals.\n4. Direct Hospital & Partner Links: Book Virtual Consult + Google Flights, Skyscanner, MakeMyTrip, Booking.com, Uber, Ola & Rapido.`,
       suggestedAction: {
-        type: 'open_planner',
-        label: 'Customize My Budget',
-      },
-    };
-  }
-
-  if (q.includes('doctor') || q.includes('physician') || q.includes('virtual') || q.includes('consult') || q.includes('appointment')) {
-    return {
-      reply: `You can explore by **Famous Doctor** or **Famous Hospital** on the main page! Before flying to India, you can book a **Pre-Travel Virtual Consultation** (Google Meet, Zoom, or Hospital Tele-Portal) with specialists like **Dr. Naresh Trehan**, **Dr. M. R. Girinath**, **Dr. Vidyadhara S.**, or **Dr. Arvinder Singh Soin** to review your reports and get a medical visa invitation letter.`,
-      suggestedAction: {
-        type: 'open_explore',
-        label: 'Browse Famous Doctors',
+        type: 'plan_treatment',
+        treatmentId: 'aig-robotic-gi-hyd',
+        label: 'Plan 3-Day AIG Hyderabad Trip',
       },
     };
   }
 
   return {
-    reply: `Welcome to **MedBridge India**! I can help you with:\n• **Surgery & Total Trip Budgets** (e.g., *"What is the budget for cardiac bypass or knee replacement?"*)\n• **Famous Doctors & Accredited Hospitals** across Delhi NCR, Mumbai, Chennai & Bengaluru\n• **Virtual Consultations** before you travel\n• **Flights, Ola/Uber Road Plans & Recovery Hotels** with direct partner booking links`,
+    reply: `Welcome to MedBridge India! Try asking for a specialty, doctor, or hospital—for example:\n• "Neurosurgeon in Mumbai or Hyderabad"\n• "Robotic surgery or transplant at AIG Hospitals Hyderabad"\n• "3-day trip from Ireland to India"\n• "Budget for cardiac bypass or knee replacement"`,
     suggestedAction: {
       type: 'open_planner',
       label: 'Open Unified Planner',

@@ -20,8 +20,10 @@ import {
 } from '../firebase';
 
 const ORIGIN_HUBS = [
-  { country: 'United States', city: 'New York', airport: 'JFK', baseFlightUsd: 920 },
+  { country: 'Ireland', city: 'Dublin', airport: 'DUB', baseFlightUsd: 710 },
   { country: 'United Kingdom', city: 'London', airport: 'LHR', baseFlightUsd: 680 },
+  { country: 'United Kingdom', city: 'Manchester', airport: 'MAN', baseFlightUsd: 705 },
+  { country: 'United States', city: 'New York', airport: 'JFK', baseFlightUsd: 920 },
   { country: 'United Arab Emirates', city: 'Dubai', airport: 'DXB', baseFlightUsd: 290 },
   { country: 'Saudi Arabia', city: 'Riyadh', airport: 'RUH', baseFlightUsd: 340 },
   { country: 'Kenya', city: 'Nairobi', airport: 'NBO', baseFlightUsd: 540 },
@@ -530,7 +532,29 @@ export default function TravelPlanner({
                 hospital + {selectedTreatment?.recoveryDaysHotel}d recovery)
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHotelNights(3)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                  hotelNights === 3
+                    ? 'bg-[#0B3B36] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                3-Day Express
+              </button>
+              <button
+                type="button"
+                onClick={() => setHotelNights(recommendedNights)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                  hotelNights === recommendedNights
+                    ? 'bg-[#0B3B36] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Full ({recommendedNights}d)
+              </button>
               <label className="text-xs font-semibold text-slate-700">Nights:</label>
               <input
                 type="number"
@@ -538,7 +562,7 @@ export default function TravelPlanner({
                 max={60}
                 value={hotelNights}
                 onChange={(e) => setHotelNights(Math.max(3, Number(e.target.value)))}
-                className="w-20 rounded-lg border border-slate-200 px-2.5 py-1 text-sm font-semibold focus:border-teal-600 focus:outline-none"
+                className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-sm font-semibold focus:border-teal-600 focus:outline-none"
               />
             </div>
           </div>
