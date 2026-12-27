@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps } from 'firebase-admin/app';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HOSPITALS_SEED, TREATMENTS_SEED } from './src/data/seedCatalog.js';
 
@@ -150,6 +151,17 @@ function findMatchingTreatments(q) {
   return { matches: direct, note: null };
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&#039;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ');
+}
+
 async function searchWikipediaParallel(query) {
   try {
     const controller = new AbortController();
@@ -166,8 +178,8 @@ async function searchWikipediaParallel(query) {
     const data = await resp.json();
     const items = data?.query?.search || [];
     return items.map((item) => ({
-      title: item.title,
-      snippet: String(item.snippet || '').replace(/<[^>]+>/g, '').trim(),
+      title: decodeHtmlEntities(item.title),
+      snippet: decodeHtmlEntities(String(item.snippet || '').replace(/<[^>]+>/g, '')).trim(),
       url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
     }));
   } catch {
@@ -316,6 +328,41 @@ app.post('/api/concierge', async (req, res) => {
   const { message } = req.body || {};
   const result = await buildConciergeReply(message);
   res.json(result);
+});
+
+async function verifyBearerUser(req) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  if (!token) throw new Error('Missing Authorization Bearer token');
+  const adminApp = getApps()[0];
+  if (!adminApp) throw new Error('Firebase Admin not initialized');
+  return await getAdminAuth(adminApp).verifyIdToken(token);
+}
+
+app.post('/api/travel-plans', async (req, res) => {
+  try {
+    if (!adminDb) return res.status(503).json({ error: 'Database unavailable' });
+    const decoded = await verifyBearerUser(req);
+    const payload = { ...(req.body || {}), ownerId: decoded.uid, createdAt: new Date().toISOString() };
+    const docRef = await adminDb.collection('travelPlans').add(payload);
+    res.json({ id: docRef.id, ok: true });
+  } catch (err) {
+    console.error('Save travel plan error:', err);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/appointments', async (req, res) => {
+  try {
+    if (!adminDb) return res.status(503).json({ error: 'Database unavailable' });
+    const decoded = await verifyBearerUser(req);
+    const payload = { ...(req.body || {}), ownerId: decoded.uid, createdAt: new Date().toISOString() };
+    const docRef = await adminDb.collection('appointments').add(payload);
+    res.json({ id: docRef.id, ok: true });
+  } catch (err) {
+    console.error('Save appointment error:', err);
+    res.status(400).json({ error: err.message });
+  }
 });
 
 const distDir = path.join(__dirname, 'dist');

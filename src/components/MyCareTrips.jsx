@@ -251,7 +251,63 @@ export default function MyCareTrips({
                     <p className="mt-0.5 text-slate-500">
                       Hotel total: ${plan.hotelStay?.totalHotelUsd}
                     </p>
+                    {plan.hotelStay?.amenities && (
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {plan.hotelStay.amenities}
+                      </p>
+                    )}
                   </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3 text-[11px] font-semibold">
+                  <a
+                    href={`https://www.google.com/travel/flights?q=Flights+to+${plan.destinationAirport || 'DEL'}+from+${plan.originAirport || 'DUB'}+on+${plan.arrivalDate}+through+${plan.returnDate}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Google Flights ↗
+                  </a>
+                  <a
+                    href={`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(plan.destinationCity || 'India')}&checkin=${plan.arrivalDate}&checkout=${plan.returnDate}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Booking.com ↗
+                  </a>
+                  <a
+                    href="https://m.uber.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Uber ↗
+                  </a>
+                  <a
+                    href="https://book.olacabs.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Ola ↗
+                  </a>
+                  <a
+                    href="https://www.rapido.bike/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Rapido ↗
+                  </a>
+                  <a
+                    href="https://www.zomato.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-2.5 py-1 text-slate-800 hover:border-teal-700"
+                  >
+                    Zomato Meals ↗
+                  </a>
                 </div>
               </div>
             ))}

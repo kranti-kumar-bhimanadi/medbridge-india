@@ -88,7 +88,23 @@ export default function VirtualAppointmentModal({
       try {
         await addDoc(collection(db, 'appointments'), payload);
       } catch (fsErr) {
-        handleFirestoreError(fsErr, OperationType.CREATE, 'appointments');
+        try {
+          const idToken = await currentUser.getIdToken();
+          const resp = await fetch('/api/appointments', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${resp.status}`);
+          }
+        } catch {
+          handleFirestoreError(fsErr, OperationType.CREATE, 'appointments');
+        }
       }
 
       onBooked();

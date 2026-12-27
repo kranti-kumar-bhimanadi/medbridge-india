@@ -275,7 +275,24 @@ export default function TravelPlanner({
       try {
         await addDoc(collection(db, 'travelPlans'), payload);
       } catch (fsErr) {
-        handleFirestoreError(fsErr, OperationType.CREATE, 'travelPlans');
+        try {
+          const idToken = await currentUser.getIdToken();
+          const resp = await fetch('/api/travel-plans', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${resp.status}`);
+          }
+        } catch (apiErr) {
+          console.error('Travel plan save failed:', fsErr, apiErr);
+          handleFirestoreError(fsErr, OperationType.CREATE, 'travelPlans');
+        }
       }
 
       onSaved();
@@ -292,7 +309,7 @@ export default function TravelPlanner({
           'Sign-in popup was blocked or closed. Open this page in a standalone browser tab to sign in with Google and save your travel plan.'
         );
       } else {
-        setErrorMsg('Could not save your travel plan. Please try again.');
+        setErrorMsg(`Could not save your travel plan (${msg.slice(0, 140)}).`);
       }
     } finally {
       setSaving(false);
@@ -678,6 +695,73 @@ export default function TravelPlanner({
             </div>
           </div>
         </div>
+
+        {/* Stage 6: Foreign Patient e-Medical Visa & Day-by-Day Guide */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                6. Foreign Patient Visa &amp; Day-by-Day Checklist ({origin.country} → India)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Everything a patient needs from home to India and back safely
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-xl border border-slate-200 bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#0B3B36]"
+            >
+              Print / Save PDF Guide
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-slate-700">
+              <div className="font-bold text-[#0B3B36]">
+                e-Medical Visa &amp; Documents Checklist
+              </div>
+              <ul className="mt-2 space-y-1.5">
+                <li>• Passport valid for 6+ months from {arrivalDate}</li>
+                <li>• Hospital Visa Invitation Letter from {selectedHospital?.name}</li>
+                <li>• Recent MRI, CT, ECG, or blood lab reports (PDF)</li>
+                <li>• Companion Medical Attendant e-Visa (up to 2 people)</li>
+              </ul>
+              <a
+                href="https://indianvisaonline.gov.in/evisa/tvoa.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1 font-bold text-[#0B3B36] underline"
+              >
+                Official India e-Medical Visa Portal
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-slate-700">
+              <div className="font-bold text-[#0B3B36]">
+                Day-by-Day Journey Summary
+              </div>
+              <ul className="mt-2 space-y-1.5">
+                <li>
+                  <strong>Pre-Travel:</strong> Virtual Consult with {selectedTreatment?.doctorName}
+                </li>
+                <li>
+                  <strong>{arrivalDate}:</strong> Land at {selectedHospital?.airportCode} • {roadPlan.provider} pickup • SIM &amp; Forex
+                </li>
+                <li>
+                  <strong>Hospital Care:</strong> {selectedTreatment?.name} ({selectedTreatment?.stayDaysHospital}d)
+                </li>
+                <li>
+                  <strong>Recovery:</strong> {hotelNights}d {hotelTier.tier} + {mealPlan.name}
+                </li>
+                <li>
+                  <strong>{returnDate}:</strong> Fit-to-Fly clearance → {selectedHospital?.airportCode} to {origin.airport}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Right Column: Live Cost & Savings Summary */}
@@ -794,6 +878,26 @@ export default function TravelPlanner({
             </p>
 
             <div className="mt-3 grid grid-cols-2 gap-2">
+              {selectedHospital?.website && (
+                <a
+                  href={selectedHospital.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between rounded-xl border border-[#0B3B36]/30 bg-teal-50/60 px-3 py-2 text-[11px] font-bold text-[#0B3B36] hover:border-[#0F524B]"
+                >
+                  <span>Hospital Desk</span>
+                  <ExternalLink className="h-3 w-3 text-[#0F524B]" />
+                </a>
+              )}
+              {selectedHospital?.internationalDeskPhone && (
+                <a
+                  href={`tel:${selectedHospital.internationalDeskPhone}`}
+                  className="inline-flex items-center justify-between rounded-xl border border-[#0B3B36]/30 bg-teal-50/60 px-3 py-2 text-[11px] font-bold text-[#0B3B36] hover:border-[#0F524B]"
+                >
+                  <span>Call Hospital PA</span>
+                  <ExternalLink className="h-3 w-3 text-[#0F524B]" />
+                </a>
+              )}
               <a
                 href={`https://www.google.com/travel/flights?q=Flights+to+${selectedHospital?.airportCode || 'DEL'}+from+${origin.airport}+on+${arrivalDate}+through+${returnDate}`}
                 target="_blank"
