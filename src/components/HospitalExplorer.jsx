@@ -82,15 +82,47 @@ const DOCTOR_CREDENTIALS = {
   },
   'Dr. Anitha Reddy': {
     experience: '20+ yrs experience',
-    highlight: 'Gynecology & Robotic Laparoscopy • AIG Hyderabad',
+    highlight: 'MBBS, MD • Gynecology & Robotic Laparoscopy • AIG Hyderabad',
+  },
+  'Dr. C. Narasimhan': {
+    experience: '30+ yrs experience',
+    highlight: 'MBBS, MD, DM • Chief Cardiologist • AIG Hyderabad',
+  },
+  'Dr. Kavitha Rao': {
+    experience: '17+ yrs experience',
+    highlight: 'BDS, MDS • Prosthodontics & Implants • AIG Hyderabad',
+  },
+  'Dr. Devananda N. S.': {
+    experience: '26+ yrs experience',
+    highlight: 'MBBS, MS, MCh • Cardiothoracic Surgery • Manipal Bengaluru',
+  },
+  'Dr. Satish Rudrappa': {
+    experience: '28+ yrs experience',
+    highlight: 'MBBS, MS, MCh • Neuro & Spine Surgery • Manipal Bengaluru',
+  },
+  'Dr. Vikram Shetty': {
+    experience: '21+ yrs experience',
+    highlight: 'BDS, MDS • Maxillofacial & Implants • Manipal Bengaluru',
+  },
+  'Dr. V. P. Singh': {
+    experience: '34+ yrs experience',
+    highlight: 'MBBS, MS, MCh • Chairman, Neurosciences • Medanta Delhi',
+  },
+  'Dr. Ashok Rajgopal': {
+    experience: '38+ yrs experience',
+    highlight: 'MBBS, MS, MCh • Padma Shri • Robotic Knee • Medanta Delhi',
+  },
+  'Dr. Preeti Rastogi': {
+    experience: '23+ yrs experience',
+    highlight: 'MBBS, MD, DNB • Gynecology & OBGYN • Fortis Delhi',
   },
   'Dr. Bina Vasan': {
     experience: '25+ yrs experience',
-    highlight: 'PGT-A & High-Success IVF Specialist',
+    highlight: 'MBBS, MD • PGT-A & High-Success IVF Specialist',
   },
   'Dr. Ritika Malhotra': {
     experience: '18+ yrs experience',
-    highlight: 'Straumann Full-Arch Zirconia Specialist',
+    highlight: 'BDS, MDS • Straumann Full-Arch Zirconia Specialist',
   },
 };
 

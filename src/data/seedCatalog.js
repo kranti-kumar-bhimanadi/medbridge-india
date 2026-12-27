@@ -285,6 +285,150 @@ export const TREATMENTS_SEED = [
     doctorTitle: 'Senior Consultant, Gynecology & Robotic Laparoscopy'
   },
   {
+    id: 'aig-cardiac-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Cardiac',
+    name: 'Coronary Angiogram, Stenting & Bypass (CABG)',
+    description:
+      'Complete cardiac evaluation, complex angioplasty, or beating-heart bypass with cardiac ICU and fit-to-fly clearance.',
+    indiaCostUsd: 6100,
+    usCostUsd: 110000,
+    ukCostUsd: 36000,
+    stayDaysHospital: 5,
+    recoveryDaysHotel: 9,
+    successRate: '98.7%',
+    doctorName: 'Dr. C. Narasimhan',
+    doctorTitle: 'MBBS, MD, DM — Chief of Cardiology & Cardiac Care'
+  },
+  {
+    id: 'aig-dental-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Dental & Cosmetic',
+    name: '3D Digital Smile & Zirconia Dental Implants',
+    description:
+      'Full-arch titanium implants, root-canal micro-endodontics, and zirconia crowns in a 5-day Hyderabad visit.',
+    indiaCostUsd: 4200,
+    usCostUsd: 31000,
+    ukCostUsd: 17500,
+    stayDaysHospital: 1,
+    recoveryDaysHotel: 4,
+    successRate: '99.1%',
+    doctorName: 'Dr. Kavitha Rao',
+    doctorTitle: 'BDS, MDS — Senior Prosthodontist & Implantologist'
+  },
+  {
+    id: 'manipal-cardiac-blr',
+    hospitalId: 'manipal-bengaluru',
+    hospitalName: 'Manipal Hospital, Old Airport Road',
+    city: 'Bengaluru',
+    category: 'Cardiac',
+    name: 'Minimally Invasive Cardiac Bypass & Valve Repair',
+    description:
+      'Keyhole heart surgery with faster chest recovery, cardiac physiotherapy, and post-op monitoring in Bengaluru.',
+    indiaCostUsd: 6800,
+    usCostUsd: 118000,
+    ukCostUsd: 39000,
+    stayDaysHospital: 5,
+    recoveryDaysHotel: 10,
+    successRate: '98.5%',
+    doctorName: 'Dr. Devananda N. S.',
+    doctorTitle: 'MBBS, MS, MCh — Chief Cardiothoracic Surgeon'
+  },
+  {
+    id: 'manipal-neuro-blr',
+    hospitalId: 'manipal-bengaluru',
+    hospitalName: 'Manipal Hospital, Old Airport Road',
+    city: 'Bengaluru',
+    category: 'Neurosurgery',
+    name: 'Navigation-Guided Brain & Spine Surgery',
+    description:
+      'Micro-neurosurgery for disc prolapse, spinal stenosis, and cranial tumors with neuro-rehabilitation.',
+    indiaCostUsd: 5900,
+    usCostUsd: 64000,
+    ukCostUsd: 27000,
+    stayDaysHospital: 4,
+    recoveryDaysHotel: 8,
+    successRate: '98.1%',
+    doctorName: 'Dr. Satish Rudrappa',
+    doctorTitle: 'MBBS, MS, MCh — Director, Neuro & Spine Surgery'
+  },
+  {
+    id: 'manipal-dental-blr',
+    hospitalId: 'manipal-bengaluru',
+    hospitalName: 'Manipal Hospital, Old Airport Road',
+    city: 'Bengaluru',
+    category: 'Dental & Cosmetic',
+    name: 'Full-Mouth Dental Implants & Maxillofacial Care',
+    description:
+      'Guided 3D implant placement and full-ceramic restoration with comfortable Bengaluru recovery stay.',
+    indiaCostUsd: 4500,
+    usCostUsd: 32000,
+    ukCostUsd: 18000,
+    stayDaysHospital: 1,
+    recoveryDaysHotel: 5,
+    successRate: '99.0%',
+    doctorName: 'Dr. Vikram Shetty',
+    doctorTitle: 'BDS, MDS — Head of Dental & Maxillofacial Surgery'
+  },
+  {
+    id: 'medanta-neuro-del',
+    hospitalId: 'medanta-gurugram',
+    hospitalName: 'Medanta — The Medicity',
+    city: 'Gurugram (Delhi NCR)',
+    category: 'Neurosurgery',
+    name: 'Robotic Cranial & Complex Spine Neurosurgery',
+    description:
+      'Brain tumor resection, epilepsy surgery, and robotic spine stabilization near Delhi International Airport.',
+    indiaCostUsd: 6400,
+    usCostUsd: 78000,
+    ukCostUsd: 33000,
+    stayDaysHospital: 4,
+    recoveryDaysHotel: 9,
+    successRate: '98.3%',
+    doctorName: 'Dr. V. P. Singh',
+    doctorTitle: 'MBBS, MS, MCh — Chairman, Institute of Neurosciences'
+  },
+  {
+    id: 'medanta-ortho-del',
+    hospitalId: 'medanta-gurugram',
+    hospitalName: 'Medanta — The Medicity',
+    city: 'Gurugram (Delhi NCR)',
+    category: 'Orthopedics',
+    name: 'Robotic Knee & Hip Replacement (Delhi NCR)',
+    description:
+      'Precision robotic joint replacement with dedicated international physiotherapy and 25-minute airport access.',
+    indiaCostUsd: 7600,
+    usCostUsd: 66000,
+    ukCostUsd: 28500,
+    stayDaysHospital: 4,
+    recoveryDaysHotel: 10,
+    successRate: '99.0%',
+    doctorName: 'Dr. Ashok Rajgopal',
+    doctorTitle: 'MBBS, MS, MCh — Chairman, Orthopedics & Joint Surgery'
+  },
+  {
+    id: 'fortis-gynec-del',
+    hospitalId: 'fortis-memorial-delhi',
+    hospitalName: 'Fortis Memorial Research Institute',
+    city: 'Gurugram (Delhi NCR)',
+    category: 'Fertility & IVF',
+    name: 'Robotic Gynecology, Fibroid & Fertility Care (Delhi NCR)',
+    description:
+      'Minimally invasive gynecologic surgery, high-risk obstetrics, and fertility care 20 minutes from Delhi airport.',
+    indiaCostUsd: 4100,
+    usCostUsd: 29500,
+    ukCostUsd: 14000,
+    stayDaysHospital: 2,
+    recoveryDaysHotel: 6,
+    successRate: '98.4%',
+    doctorName: 'Dr. Preeti Rastogi',
+    doctorTitle: 'MBBS, MD, DNB — Director, Gynecology & Obstetrics'
+  },
+  {
     id: 'ivf-manipal-blr',
     hospitalId: 'manipal-bengaluru',
     hospitalName: 'Manipal Hospital, Old Airport Road',
@@ -300,7 +444,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 14,
     successRate: '68.0%',
     doctorName: 'Dr. Bina Vasan',
-    doctorTitle: 'Senior Consultant, Reproductive Medicine'
+    doctorTitle: 'MBBS, MD — Senior Consultant, Reproductive Medicine'
   },
   {
     id: 'dental-implants-fortis',
@@ -318,6 +462,6 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 7,
     successRate: '99.0%',
     doctorName: 'Dr. Ritika Malhotra',
-    doctorTitle: 'Lead Prosthodontist & Implantologist'
+    doctorTitle: 'BDS, MDS — Lead Prosthodontist & Implantologist'
   }
 ];

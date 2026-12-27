@@ -94,6 +94,7 @@ function findMatchingTreatments(q) {
     {
       label: 'Cardiac',
       match: () =>
+        normalized.includes('cardio') ||
         normalized.includes('cardiac') ||
         normalized.includes('heart') ||
         normalized.includes('bypass') ||
@@ -124,7 +125,11 @@ function findMatchingTreatments(q) {
     {
       label: 'Dental & Cosmetic',
       match: () =>
-        normalized.includes('dental') || normalized.includes('implant'),
+        normalized.includes('dental') ||
+        normalized.includes('dentist') ||
+        normalized.includes('tooth') ||
+        normalized.includes('teeth') ||
+        normalized.includes('implant'),
       filter: (t) => t.category === 'Dental & Cosmetic',
     },
   ];
