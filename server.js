@@ -150,9 +150,43 @@ function findMatchingTreatments(q) {
   return { matches: direct, note: null };
 }
 
-function buildConciergeReply(message) {
-  const q = String(message || '').toLowerCase();
-  const { matches, note } = findMatchingTreatments(q);
+async function searchWikipediaParallel(query) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+      query
+    )}&format=json&srlimit=3`;
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'MedBridgeIndia/1.0 (https://medbridge-india.cloud.run)' },
+    });
+    clearTimeout(timer);
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    const items = data?.query?.search || [];
+    return items.map((item) => ({
+      title: item.title,
+      snippet: String(item.snippet || '').replace(/<[^>]+>/g, '').trim(),
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function buildConciergeReply(message) {
+  const raw = String(message || '').trim();
+  const q = raw.toLowerCase();
+
+  // Run catalog search and live web reference search in parallel
+  const [catalogResult, webResults] = await Promise.all([
+    Promise.resolve(findMatchingTreatments(q)),
+    searchWikipediaParallel(`${raw} India hospital medical`),
+  ]);
+
+  const { matches, note } = catalogResult;
+  const webSources = webResults.slice(0, 2);
 
   if (matches.length > 0) {
     const primary = matches[0];
@@ -164,12 +198,18 @@ function buildConciergeReply(message) {
       return `• ${t.doctorName} (${t.doctorTitle}) — ${t.hospitalName}, ${t.city}\n  Procedure: ${t.name} ($${t.indiaCostUsd.toLocaleString()} surgery | ~$${estAllIn.toLocaleString()} est. all-in)\n  Intl. Desk / PA: ${hosp?.internationalDeskPhone || ''}`;
     });
 
+    const webNote =
+      webSources.length > 0
+        ? `\n\nLive Reference (${webSources[0].title}): ${webSources[0].snippet}...`
+        : '';
+
     const header = note || 'Here are the top specialist & hospital matches for your query:';
     return {
-      reply: `${header}\n\n${lines.join('\n\n')}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
+      reply: `${header}\n\n${lines.join('\n\n')}${webNote}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
       hospitalLink: primaryHospital?.website || null,
       hospitalName: primaryHospital?.name || primary.hospitalName,
       deskPhone: primaryHospital?.internationalDeskPhone || null,
+      webSources,
       suggestedAction: {
         type: 'plan_treatment',
         treatmentId: primary.id,
@@ -193,6 +233,7 @@ function buildConciergeReply(message) {
   ) {
     return {
       reply: `We coordinate door-to-door ground transport in India through Uber Premier, Ola Prime / Care SUV, and Rapido:\n\n• Airport Pickup: Meet-and-greet at DEL, BOM, MAA, BLR, or HYD International Arrivals (~$18–$30).\n• Daily Hospital & Errand Rides: Pre-planned Uber, Ola, and Rapido rides between your recovery hotel, hospital, and pharmacies (~$12–$22/day).\n• Direct Partner Links: Launch Uber, Ola, or Rapido directly from the Unified Planner.`,
+      webSources,
       suggestedAction: {
         type: 'open_planner',
         label: 'Open Travel & Road Planner',
@@ -207,6 +248,7 @@ function buildConciergeReply(message) {
     q.includes('london') ||
     q.includes('3 day') ||
     q.includes('3-day') ||
+    q.includes('visa') ||
     q.includes('hotel') ||
     q.includes('stay') ||
     q.includes('food') ||
@@ -214,8 +256,13 @@ function buildConciergeReply(message) {
     q.includes('flight') ||
     q.includes('budget')
   ) {
+    const visaOrWeb =
+      webSources.length > 0
+        ? `\n\nLive Info (${webSources[0].title}): ${webSources[0].snippet}...`
+        : '';
     return {
-      reply: `Yes—you can plan a complete end-to-end trip from Ireland (Dublin DUB) or the UK (London LHR / Manchester MAN) to India and back, including 3-day express diagnostic/robotic visits to AIG Hospitals, Hyderabad:\n\n1. Flights: Dublin/London -> Hyderabad (HYD) & return.\n2. Road Rides: Ola, Uber & Rapido from HYD airport to Gachibowli (~32 km).\n3. Recovery Hotel & Food: Select 3-Day Express (3 nights) + therapeutic meals.\n4. Direct Hospital & Partner Links: Book Virtual Consult + Google Flights, Skyscanner, MakeMyTrip, Booking.com, Uber, Ola & Rapido.`,
+      reply: `Yes—you can plan a complete end-to-end trip from Ireland (Dublin DUB) or the UK (London LHR / Manchester MAN) to India and back, including 3-day express diagnostic/robotic visits to AIG Hospitals, Hyderabad:\n\n1. Flights: Dublin/London -> Hyderabad (HYD) & return.\n2. Road Rides: Ola, Uber & Rapido from HYD airport to Gachibowli (~32 km).\n3. Recovery Hotel & Food: Select 3-Day Express (3 nights) + therapeutic meals.\n4. Direct Hospital & Partner Links: Book Virtual Consult + Google Flights, Skyscanner, MakeMyTrip, Booking.com, Uber, Ola & Rapido.${visaOrWeb}`,
+      webSources,
       suggestedAction: {
         type: 'plan_treatment',
         treatmentId: 'aig-robotic-gi-hyd',
@@ -224,8 +271,23 @@ function buildConciergeReply(message) {
     };
   }
 
+  // Fallback: return live web search results if found!
+  if (webSources.length > 0) {
+    const summaryLines = webSources
+      .map((s) => `• ${s.title}: ${s.snippet}...`)
+      .join('\n\n');
+    return {
+      reply: `Here is what I found from live search for "${raw}":\n\n${summaryLines}\n\nWant to compare accredited Indian hospitals or estimate your full surgery + flight + hotel budget?`,
+      webSources,
+      suggestedAction: {
+        type: 'open_planner',
+        label: 'Open Unified Care & Budget Planner',
+      },
+    };
+  }
+
   return {
-    reply: `Welcome to MedBridge India! Try asking for a specialty, doctor, or hospital—for example:\n• "Neurosurgeon in Mumbai or Hyderabad"\n• "Robotic surgery or transplant at AIG Hospitals Hyderabad"\n• "3-day trip from Ireland to India"\n• "Budget for cardiac bypass or knee replacement"`,
+    reply: `Welcome to MedBridge India! Try asking for a specialty, doctor, or hospital—for example:\n• "Best orthopedic in Hyderabad"\n• "Neurosurgeon in Mumbai or Hyderabad"\n• "Robotic surgery or transplant at AIG Hospitals Hyderabad"\n• "3-day trip from Ireland to India"`,
     suggestedAction: {
       type: 'open_planner',
       label: 'Open Unified Planner',
@@ -250,9 +312,9 @@ app.post('/api/seed', async (_req, res) => {
   }
 });
 
-app.post('/api/concierge', (req, res) => {
+app.post('/api/concierge', async (req, res) => {
   const { message } = req.body || {};
-  const result = buildConciergeReply(message);
+  const result = await buildConciergeReply(message);
   res.json(result);
 });
 
