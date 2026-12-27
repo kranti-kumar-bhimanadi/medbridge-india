@@ -80,6 +80,10 @@ const DOCTOR_CREDENTIALS = {
     experience: '24+ yrs experience',
     highlight: 'Robotic Joint & Knee Replacement • AIG Hyderabad',
   },
+  'Dr. Anitha Reddy': {
+    experience: '20+ yrs experience',
+    highlight: 'Gynecology & Robotic Laparoscopy • AIG Hyderabad',
+  },
   'Dr. Bina Vasan': {
     experience: '25+ yrs experience',
     highlight: 'PGT-A & High-Success IVF Specialist',

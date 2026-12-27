@@ -267,6 +267,24 @@ export const TREATMENTS_SEED = [
     doctorTitle: 'Director, Robotic Orthopedics & Joint Replacement'
   },
   {
+    id: 'aig-gynec-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Fertility & IVF',
+    name: 'Robotic Gynecology, Laparoscopy & Fertility Care',
+    description:
+      'Minimally invasive robotic hysterectomy, fibroid/endometriosis surgery, high-risk obstetrics, and fertility consultations in Hyderabad.',
+    indiaCostUsd: 3800,
+    usCostUsd: 28000,
+    ukCostUsd: 13500,
+    stayDaysHospital: 2,
+    recoveryDaysHotel: 5,
+    successRate: '98.5%',
+    doctorName: 'Dr. Anitha Reddy',
+    doctorTitle: 'Senior Consultant, Gynecology & Robotic Laparoscopy'
+  },
+  {
     id: 'ivf-manipal-blr',
     hospitalId: 'manipal-bengaluru',
     hospitalName: 'Manipal Hospital, Old Airport Road',

@@ -109,9 +109,16 @@ function findMatchingTreatments(q) {
       filter: (t) => t.category === 'Oncology',
     },
     {
-      label: 'Fertility & IVF',
+      label: 'Gynecology & Fertility',
       match: () =>
-        normalized.includes('ivf') || normalized.includes('fertility'),
+        normalized.includes('ivf') ||
+        normalized.includes('fertility') ||
+        normalized.includes('gynec') ||
+        normalized.includes('gynoc') ||
+        normalized.includes('gynaec') ||
+        normalized.includes('obgyn') ||
+        normalized.includes('obstetric') ||
+        normalized.includes('maternity'),
       filter: (t) => t.category === 'Fertility & IVF',
     },
     {
