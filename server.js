@@ -38,12 +38,28 @@ async function ensureCatalogSeeded() {
   return { seeded: true, count };
 }
 
+function detectCity(normalized) {
+  const cityRules = [
+    { city: 'Hyderabad', keys: ['hyderabad', 'hydaerbad', 'hyderbad', 'hyderabd', 'hyd', 'aig'] },
+    { city: 'Bengaluru', keys: ['bengaluru', 'bangalore', 'bengalore', 'banglore', 'blr'] },
+    { city: 'Chennai', keys: ['chennai', 'chenai', 'madras', 'maa'] },
+    { city: 'Mumbai', keys: ['mumbai', 'mumbay', 'bombay', 'bom'] },
+    { city: 'Gurugram (Delhi NCR)', keys: ['delhi', 'deli', 'gurugram', 'gurgaon', 'ncr'] },
+  ];
+  for (const r of cityRules) {
+    if (r.keys.some((k) => normalized.includes(k))) return r.city;
+  }
+  return null;
+}
+
 function findMatchingTreatments(q) {
   const normalized = q.replace(/\s+/g, ' ').trim();
   const compact = q.replace(/\s+/g, '');
+  const city = detectCity(normalized);
 
-  const keywordMap = [
+  const specialtyRules = [
     {
+      label: 'Neurosurgery',
       match: () =>
         compact.includes('neuro') ||
         normalized.includes('brain') ||
@@ -52,22 +68,30 @@ function findMatchingTreatments(q) {
       filter: (t) => t.category === 'Neurosurgery',
     },
     {
-      match: () =>
-        normalized.includes('aig') || normalized.includes('hyderabad'),
-      filter: (t) => t.hospitalId === 'aig-hyderabad',
-    },
-    {
+      label: 'Transplant',
       match: () =>
         normalized.includes('transplant') || normalized.includes('liver'),
       filter: (t) => t.category === 'Transplant',
     },
     {
+      label: 'Orthopedics',
+      match: () =>
+        normalized.includes('knee') ||
+        normalized.includes('ortho') ||
+        normalized.includes('joint') ||
+        normalized.includes('hip') ||
+        normalized.includes('elbow'),
+      filter: (t) => t.category === 'Orthopedics',
+    },
+    {
+      label: 'Robotic Surgery',
       match: () => normalized.includes('robotic'),
       filter: (t) =>
         t.name.toLowerCase().includes('robotic') ||
         t.description.toLowerCase().includes('robotic'),
     },
     {
+      label: 'Cardiac',
       match: () =>
         normalized.includes('cardiac') ||
         normalized.includes('heart') ||
@@ -76,13 +100,7 @@ function findMatchingTreatments(q) {
       filter: (t) => t.category === 'Cardiac',
     },
     {
-      match: () =>
-        normalized.includes('knee') ||
-        normalized.includes('ortho') ||
-        normalized.includes('joint'),
-      filter: (t) => t.category === 'Orthopedics',
-    },
-    {
+      label: 'Oncology',
       match: () =>
         normalized.includes('cancer') ||
         normalized.includes('oncology') ||
@@ -90,36 +108,51 @@ function findMatchingTreatments(q) {
       filter: (t) => t.category === 'Oncology',
     },
     {
+      label: 'Fertility & IVF',
       match: () =>
         normalized.includes('ivf') || normalized.includes('fertility'),
       filter: (t) => t.category === 'Fertility & IVF',
     },
     {
+      label: 'Dental & Cosmetic',
       match: () =>
         normalized.includes('dental') || normalized.includes('implant'),
       filter: (t) => t.category === 'Dental & Cosmetic',
     },
   ];
 
-  for (const rule of keywordMap) {
-    if (rule.match()) {
-      const hits = TREATMENTS_SEED.filter(rule.filter);
-      if (hits.length > 0) return hits;
+  const matchedRule = specialtyRules.find((r) => r.match());
+  if (matchedRule) {
+    const specHits = TREATMENTS_SEED.filter(matchedRule.filter);
+    if (city) {
+      const cityAndSpec = specHits.filter((t) => t.city === city);
+      if (cityAndSpec.length > 0) return { matches: cityAndSpec, note: null };
+      return {
+        matches: specHits,
+        note: `We don't currently list a ${matchedRule.label} specialist in ${city}, so here are our top ${matchedRule.label} specialists in India:`,
+      };
     }
+    if (specHits.length > 0) return { matches: specHits, note: null };
   }
 
-  return TREATMENTS_SEED.filter(
+  if (city) {
+    const cityHits = TREATMENTS_SEED.filter((t) => t.city === city);
+    if (cityHits.length > 0) return { matches: cityHits, note: null };
+  }
+
+  const direct = TREATMENTS_SEED.filter(
     (t) =>
       normalized.includes(t.doctorName.toLowerCase()) ||
       normalized.includes(t.hospitalName.toLowerCase()) ||
       normalized.includes(t.city.toLowerCase()) ||
       normalized.includes(t.category.toLowerCase())
   );
+  return { matches: direct, note: null };
 }
 
 function buildConciergeReply(message) {
   const q = String(message || '').toLowerCase();
-  const matches = findMatchingTreatments(q);
+  const { matches, note } = findMatchingTreatments(q);
 
   if (matches.length > 0) {
     const primary = matches[0];
@@ -131,8 +164,9 @@ function buildConciergeReply(message) {
       return `• ${t.doctorName} (${t.doctorTitle}) — ${t.hospitalName}, ${t.city}\n  Procedure: ${t.name} ($${t.indiaCostUsd.toLocaleString()} surgery | ~$${estAllIn.toLocaleString()} est. all-in)\n  Intl. Desk / PA: ${hosp?.internationalDeskPhone || ''}`;
     });
 
+    const header = note || 'Here are the top specialist & hospital matches for your query:';
     return {
-      reply: `Here are the top specialist & hospital matches for your query:\n\n${lines.join('\n\n')}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
+      reply: `${header}\n\n${lines.join('\n\n')}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
       hospitalLink: primaryHospital?.website || null,
       hospitalName: primaryHospital?.name || primary.hospitalName,
       deskPhone: primaryHospital?.internationalDeskPhone || null,

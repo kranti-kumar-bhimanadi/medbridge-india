@@ -92,7 +92,7 @@ export const HOSPITALS_SEED = [
     accreditation: 'JCI & NABH Accredited',
     rating: 4.9,
     reviewCount: 1980,
-    specialties: ['Transplant', 'Oncology', 'Neurosurgery', 'Cardiac'],
+    specialties: ['Transplant', 'Oncology', 'Neurosurgery', 'Cardiac', 'Orthopedics'],
     airportCode: 'HYD',
     airportDistanceKm: 32,
     internationalDeskPhone: '+91-40-4244-4222',
@@ -247,6 +247,24 @@ export const TREATMENTS_SEED = [
     successRate: '98.0%',
     doctorName: 'Dr. Subodh Raju',
     doctorTitle: 'Director, Neurosurgery & Neuro-Spine'
+  },
+  {
+    id: 'aig-ortho-hyd',
+    hospitalId: 'aig-hyderabad',
+    hospitalName: 'AIG Hospitals, Gachibowli',
+    city: 'Hyderabad',
+    category: 'Orthopedics',
+    name: 'Robotic Knee, Hip & Joint Replacement',
+    description:
+      'Robotic-assisted knee, hip, and upper-limb joint replacement with rapid mobilization physiotherapy and 3-day express evaluation.',
+    indiaCostUsd: 7400,
+    usCostUsd: 65000,
+    ukCostUsd: 28000,
+    stayDaysHospital: 4,
+    recoveryDaysHotel: 10,
+    successRate: '98.9%',
+    doctorName: 'Dr. P. Srinivasulu',
+    doctorTitle: 'Director, Robotic Orthopedics & Joint Replacement'
   },
   {
     id: 'ivf-manipal-blr',

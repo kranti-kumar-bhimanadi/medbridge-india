@@ -76,6 +76,10 @@ const DOCTOR_CREDENTIALS = {
     experience: '22+ yrs experience',
     highlight: 'Cranial & Skull-Base Neurosurgery Leader • Hyderabad',
   },
+  'Dr. P. Srinivasulu': {
+    experience: '24+ yrs experience',
+    highlight: 'Robotic Joint & Knee Replacement • AIG Hyderabad',
+  },
   'Dr. Bina Vasan': {
     experience: '25+ yrs experience',
     highlight: 'PGT-A & High-Success IVF Specialist',
