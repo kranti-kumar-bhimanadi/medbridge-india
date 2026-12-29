@@ -3,10 +3,12 @@ import {
   Award,
   Building2,
   CheckCircle2,
+  ExternalLink,
   Globe2,
   HeartPulse,
   MapPin,
   Plane,
+  Scale,
   Search,
   ShieldCheck,
   Sparkles,
@@ -14,6 +16,7 @@ import {
   UserRoundCheck,
   Video,
   Wallet,
+  X,
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -226,6 +229,43 @@ export default function HospitalExplorer({
   const [selectedHospitalId, setSelectedHospitalId] = useState('ALL');
   const [budgetFilter, setBudgetFilter] = useState('ALL');
 
+  const [livePlaces, setLivePlaces] = useState([]);
+  const [loadingPlaces, setLoadingPlaces] = useState(false);
+  const [placesError, setPlacesError] = useState('');
+
+  const [compareIds, setCompareIds] = useState([]);
+  const [showCompareModal, setShowCompareModal] = useState(false);
+
+  async function handleLivePlacesSearch() {
+    const q = search.trim() || (selectedCity !== 'All Cities' ? `${selectedCategory !== 'All' ? selectedCategory : 'multi specialty'} in ${selectedCity}` : 'best multi specialty in Hyderabad');
+    setLoadingPlaces(true);
+    setPlacesError('');
+    try {
+      const resp = await fetch('/api/places/hospitals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      setLivePlaces(data.places || []);
+    } catch (err) {
+      setPlacesError(err.message || 'Could not load live Google hospital ratings.');
+    } finally {
+      setLoadingPlaces(false);
+    }
+  }
+
+  function toggleCompare(id) {
+    setCompareIds((prev) =>
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : prev.length >= 3
+          ? [...prev.slice(1), id]
+          : [...prev, id]
+    );
+  }
+
   const cities = useMemo(() => {
     const unique = Array.from(new Set(hospitals.map((h) => h.city)));
     return ['All Cities', ...unique];
@@ -379,6 +419,21 @@ export default function HospitalExplorer({
 
       {/* Search, Specialty & Total Budget Filters */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-teal-50/70 px-4 py-2.5 text-xs text-[#0B3B36]">
+          <span className="font-semibold">
+            Zero Patient Commission • Transparent Minimum Partner Maintenance Fee ($25–$50 from hospitals &amp; travel partners keeps your trip affordable)
+          </span>
+          <button
+            type="button"
+            onClick={handleLivePlacesSearch}
+            disabled={loadingPlaces}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B3B36] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0F524B] disabled:opacity-60"
+          >
+            <Search className="h-3.5 w-3.5 text-amber-300" />
+            {loadingPlaces ? 'Searching Google Places...' : 'Search Live Google Ratings'}
+          </button>
+        </div>
+
         <div className="grid gap-4 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -454,6 +509,77 @@ export default function HospitalExplorer({
             );
           })}
         </div>
+
+        {placesError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+          >
+            {placesError}
+          </div>
+        )}
+
+        {livePlaces.length > 0 && (
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0B3B36]">
+                Live Google-Rated Hospitals (Real-Time Google Places)
+              </div>
+              <button
+                type="button"
+                onClick={() => setLivePlaces([])}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="grid gap-3 md:grid-cols-3">
+              {livePlaces.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-xl border border-emerald-200/80 bg-[#FAF9F6] p-3.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="font-bold text-slate-900">{p.name}</div>
+                    {p.rating && (
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                        ★ {p.rating} ({p.reviewCount})
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-600">{p.address}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] font-semibold">
+                    {p.phone && (
+                      <a href={`tel:${p.phone}`} className="text-[#0B3B36] underline">
+                        {p.phone}
+                      </a>
+                    )}
+                    {p.website && (
+                      <a
+                        href={p.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 text-[#0F524B] underline"
+                      >
+                        Website <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.mapsUrl && (
+                      <a
+                        href={p.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 text-slate-600 underline"
+                      >
+                        Google Maps <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Two-Way Discovery Model: Famous Hospitals OR Famous Doctors */}
@@ -784,14 +910,26 @@ export default function HospitalExplorer({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2.5 border-t border-slate-100 px-6 py-4 sm:flex-row">
+                  <div className="flex flex-col gap-2 border-t border-slate-100 px-6 py-4 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(t.id)}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                        compareIds.includes(t.id)
+                          ? 'border-amber-500 bg-amber-50 text-amber-900'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Scale className="h-3.5 w-3.5" />
+                      {compareIds.includes(t.id) ? 'Comparing ✓' : 'Compare'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => onBookVirtual(t, hospital)}
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#0B3B36] bg-white px-4 py-2.5 text-xs font-semibold text-[#0B3B36] transition hover:bg-teal-50"
                     >
                       <Video className="h-4 w-4" />
-                      Book Virtual Consult
+                      Virtual Consult
                     </button>
                     <button
                       type="button"
@@ -799,7 +937,7 @@ export default function HospitalExplorer({
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0B3B36] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0F524B]"
                     >
                       <Plane className="h-4 w-4 text-amber-300" />
-                      Plan Travel & Budget
+                      Plan Travel
                     </button>
                   </div>
                 </div>
@@ -808,6 +946,156 @@ export default function HospitalExplorer({
           </div>
         )}
       </section>
+
+      {/* Sticky Compare Bar */}
+      {compareIds.length > 0 && (
+        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-3 rounded-2xl border border-amber-300 bg-[#0B3B36] px-4 py-3 text-xs font-semibold text-white shadow-2xl">
+          <Scale className="h-4 w-4 text-amber-300" />
+          <span>{compareIds.length} selected to compare</span>
+          <button
+            type="button"
+            onClick={() => setShowCompareModal(true)}
+            className="rounded-lg bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300"
+          >
+            Compare Side-by-Side
+          </button>
+          <button
+            type="button"
+            onClick={() => setCompareIds([])}
+            className="text-teal-200 hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      {showCompareModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Side-by-Side Hospital &amp; Quote Comparison
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Compare surgery cost, all-in India budget, stay days, and specialist credentials
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCompareModal(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-2 pr-4 font-semibold">Feature</th>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      return (
+                        <th key={id} className="py-2 px-3 font-bold text-slate-900">
+                          {item?.hospitalName}
+                          <span className="block text-[11px] font-normal text-slate-500">
+                            {item?.city}
+                          </span>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Procedure</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      return (
+                        <td key={id} className="py-2.5 px-3 font-semibold text-slate-900">
+                          {item?.name}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Specialist</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      return (
+                        <td key={id} className="py-2.5 px-3">
+                          <div className="font-semibold text-slate-900">{item?.doctorName}</div>
+                          <div className="text-[11px] text-slate-500">{item?.doctorTitle}</div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Surgery Only</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      return (
+                        <td key={id} className="py-2.5 px-3 font-bold text-[#0B3B36]">
+                          ${item?.indiaCostUsd.toLocaleString()}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Est. All-In Trip</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      const nights =
+                        (item?.stayDaysHospital || 5) + (item?.recoveryDaysHotel || 10);
+                      const est = (item?.indiaCostUsd || 0) + 1400 + nights * 85;
+                      return (
+                        <td key={id} className="py-2.5 px-3 font-bold text-slate-900">
+                          ~${est.toLocaleString()}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Stay + Success</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      return (
+                        <td key={id} className="py-2.5 px-3 text-slate-700">
+                          {item?.stayDaysHospital}d hosp + {item?.recoveryDaysHotel}d hotel ({item?.successRate})
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-600">Action</td>
+                    {compareIds.map((id) => {
+                      const item = treatments.find((t) => t.id === id);
+                      const hosp = hospitals.find((h) => h.id === item?.hospitalId);
+                      return (
+                        <td key={id} className="py-2.5 px-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCompareModal(false);
+                              onPlanTravel(item, hosp);
+                            }}
+                            className="rounded-lg bg-[#0B3B36] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0F524B]"
+                          >
+                            Select &amp; Plan
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

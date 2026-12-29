@@ -137,11 +137,51 @@ export default function MyCareTrips({
                     Platform: {appt.videoPlatform}
                   </span>
                 </div>
+
+                {/* 4-Step Case Manager / PA Tracker */}
+                <div className="mt-3 grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold">
+                  <div className="rounded-lg bg-emerald-50 px-1.5 py-1 text-emerald-800">
+                    1. Submitted ✓
+                  </div>
+                  <div className="rounded-lg bg-amber-50 px-1.5 py-1 text-amber-800">
+                    2. PA Review
+                  </div>
+                  <div className="rounded-lg bg-slate-100 px-1.5 py-1 text-slate-500">
+                    3. Visa Letter
+                  </div>
+                  <div className="rounded-lg bg-slate-100 px-1.5 py-1 text-slate-500">
+                    4. Video Call
+                  </div>
+                </div>
+
                 {appt.medicalNotes && (
                   <p className="mt-3 text-xs text-slate-600">
                     Notes: {appt.medicalNotes}
                   </p>
                 )}
+
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3 text-[11px] font-semibold">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Hello ${appt.hospitalName} International Desk,\n\nI booked a Virtual Consult via MedBridge India:\n• Patient: ${appt.patientName} (${appt.originCountry})\n• Doctor: ${appt.doctorName}\n• Procedure: ${appt.treatmentName}\n• Preferred Slot: ${appt.preferredDate} ${appt.preferredSlotUtc} (${appt.videoPlatform})\n• Notes: ${appt.medicalNotes || 'Requesting evaluation & medical visa letter'}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-[#0B3B36] px-3 py-1.5 text-white hover:bg-[#0F524B]"
+                  >
+                    Send to PA (WhatsApp) ↗
+                  </a>
+                  <a
+                    href={`mailto:?subject=${encodeURIComponent(
+                      `International Patient Virtual Consult: ${appt.patientName} - ${appt.treatmentName}`
+                    )}&body=${encodeURIComponent(
+                      `Hello ${appt.hospitalName} International Desk,\n\nPatient: ${appt.patientName} (${appt.originCountry})\nDoctor: ${appt.doctorName}\nProcedure: ${appt.treatmentName}\nPreferred Date/Slot: ${appt.preferredDate} ${appt.preferredSlotUtc} via ${appt.videoPlatform}\nMedical Notes: ${appt.medicalNotes || 'Requesting pre-travel review & medical visa invitation letter.'}`
+                    )}`}
+                    className="rounded-lg border border-slate-200 bg-[#FAF9F6] px-3 py-1.5 text-slate-800 hover:border-teal-700"
+                  >
+                    Email Hospital Desk ↗
+                  </a>
+                </div>
               </div>
             ))}
           </div>

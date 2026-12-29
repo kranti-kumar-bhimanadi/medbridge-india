@@ -69,6 +69,7 @@ export default function CareChatbot({
           hospitalLink: data.hospitalLink || null,
           hospitalName: data.hospitalName || null,
           deskPhone: data.deskPhone || null,
+          livePlaces: data.livePlaces || [],
           webSources: data.webSources || [],
         },
       ]);
@@ -208,6 +209,21 @@ export default function CareChatbot({
                           Call PA
                         </a>
                       )}
+                      {(m.livePlaces || []).map((place) => (
+                        <a
+                          key={place.id}
+                          href={place.mapsUrl || place.website || '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-900 hover:border-emerald-600"
+                        >
+                          <span>
+                            {place.rating ? `★ ${place.rating} ` : ''}
+                            {place.name}
+                          </span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ))}
                       {(m.webSources || []).map((src) => (
                         <a
                           key={src.url}

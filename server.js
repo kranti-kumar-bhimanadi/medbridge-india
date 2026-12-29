@@ -8,6 +8,11 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { HOSPITALS_SEED, TREATMENTS_SEED } from './src/data/seedCatalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+try {
+  process.loadEnvFile?.(path.join(__dirname, '.env'));
+} catch (err) {
+  if (err?.code !== 'ENOENT') throw err;
+}
 const configPath = path.join(__dirname, 'firebase-applet-config.json');
 const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
@@ -199,17 +204,61 @@ async function searchWikipediaParallel(query) {
   }
 }
 
+async function searchGooglePlacesHospitals(query) {
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+  if (!apiKey || !query) return { places: [], error: null };
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const resp = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask':
+          'places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri',
+      },
+      body: JSON.stringify({
+        textQuery: query,
+        pageSize: 5,
+      }),
+    });
+    clearTimeout(timer);
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      return { places: [], error: data?.error?.message || `Places API (${resp.status})` };
+    }
+    const places = (data?.places || []).map((p) => ({
+      id: p.id,
+      name: p.displayName?.text || 'Hospital',
+      address: p.formattedAddress || '',
+      rating: p.rating ?? null,
+      reviewCount: p.userRatingCount ?? 0,
+      website: p.websiteUri || null,
+      phone: p.nationalPhoneNumber || null,
+      mapsUrl: p.googleMapsUri || null,
+    }));
+    places.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    return { places, error: null };
+  } catch (err) {
+    return { places: [], error: err.message || 'Places lookup failed' };
+  }
+}
+
 async function buildConciergeReply(message) {
   const raw = String(message || '').trim();
   const q = raw.toLowerCase();
 
-  // Run catalog search and live web reference search in parallel
-  const [catalogResult, webResults] = await Promise.all([
+  // Run catalog search, live Google Places hospital search, and Wikipedia reference search in parallel
+  const [catalogResult, placesResult, webResults] = await Promise.all([
     Promise.resolve(findMatchingTreatments(q)),
+    searchGooglePlacesHospitals(`${raw} hospital India`),
     searchWikipediaParallel(`${raw} India hospital medical`),
   ]);
 
   const { matches, note } = catalogResult;
+  const livePlaces = (placesResult?.places || []).slice(0, 3);
   const webSources = webResults.slice(0, 2);
 
   if (matches.length > 0) {
@@ -222,17 +271,28 @@ async function buildConciergeReply(message) {
       return `• ${t.doctorName} (${t.doctorTitle}) — ${t.hospitalName}, ${t.city}\n  Procedure: ${t.name} ($${t.indiaCostUsd.toLocaleString()} surgery | ~$${estAllIn.toLocaleString()} est. all-in)\n  Intl. Desk / PA: ${hosp?.internationalDeskPhone || ''}`;
     });
 
+    const placesNote =
+      livePlaces.length > 0
+        ? `\n\nLive Google-Rated Hospitals Nearby:\n${livePlaces
+            .map(
+              (p) =>
+                `• ${p.name}${p.rating ? ` (★ ${p.rating} from ${p.reviewCount} Google reviews)` : ''} — ${p.address}${p.phone ? ` | ${p.phone}` : ''}`
+            )
+            .join('\n')}`
+        : '';
+
     const webNote =
       webSources.length > 0
-        ? `\n\nLive Reference (${webSources[0].title}): ${webSources[0].snippet}...`
+        ? `\n\nReference (${webSources[0].title}): ${webSources[0].snippet}...`
         : '';
 
     const header = note || 'Here are the top specialist & hospital matches for your query:';
     return {
-      reply: `${header}\n\n${lines.join('\n\n')}${webNote}\n\nYou can book a direct virtual consultation (Google Meet, Zoom, or Hospital Tele-Portal) or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
+      reply: `${header}\n\n${lines.join('\n\n')}${placesNote}${webNote}\n\nYou can book a direct virtual consultation or customize your full flight + Ola/Uber/Rapido + hotel + food trip below.`,
       hospitalLink: primaryHospital?.website || null,
       hospitalName: primaryHospital?.name || primary.hospitalName,
       deskPhone: primaryHospital?.internationalDeskPhone || null,
+      livePlaces,
       webSources,
       suggestedAction: {
         type: 'plan_treatment',
@@ -295,13 +355,23 @@ async function buildConciergeReply(message) {
     };
   }
 
-  // Fallback: return live web search results if found!
-  if (webSources.length > 0) {
+  // Fallback: return live Google Places + live web search results if found!
+  if (livePlaces.length > 0 || webSources.length > 0) {
+    const placesText = livePlaces.length
+      ? `Live Google-Rated Hospitals:\n${livePlaces
+          .map(
+            (p) =>
+              `• ${p.name}${p.rating ? ` (★ ${p.rating} / ${p.reviewCount} reviews)` : ''} — ${p.address}${p.phone ? ` | ${p.phone}` : ''}`
+          )
+          .join('\n')}`
+      : '';
     const summaryLines = webSources
       .map((s) => `• ${s.title}: ${s.snippet}...`)
       .join('\n\n');
+    const combined = [placesText, summaryLines].filter(Boolean).join('\n\n');
     return {
-      reply: `Here is what I found from live search for "${raw}":\n\n${summaryLines}\n\nWant to compare accredited Indian hospitals or estimate your full surgery + flight + hotel budget?`,
+      reply: `Here is what I found from live search for "${raw}":\n\n${combined}\n\nWant to compare accredited Indian hospitals or estimate your full surgery + flight + hotel budget?`,
+      livePlaces,
       webSources,
       suggestedAction: {
         type: 'open_planner',
@@ -334,6 +404,16 @@ app.post('/api/seed', async (_req, res) => {
     console.error('Seed error:', err);
     res.status(500).json({ error: err.message });
   }
+});
+
+app.post('/api/places/hospitals', async (req, res) => {
+  const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+  if (!query || query.length > 200) {
+    return res.status(400).json({ error: 'query (1-200 chars) required.' });
+  }
+  const { places, error } = await searchGooglePlacesHospitals(`${query} hospital India`);
+  if (error) return res.status(502).json({ error, places: [] });
+  return res.json({ places });
 });
 
 app.post('/api/concierge', async (req, res) => {
