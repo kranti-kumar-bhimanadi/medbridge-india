@@ -33,9 +33,11 @@ import MyCareTrips from './components/MyCareTrips';
 import CareChatbot from './components/CareChatbot';
 import GuidedTour from './components/GuidedTour';
 import { HOSPITALS_SEED, TREATMENTS_SEED } from './data/seedCatalog';
+import { SUPPORTED_CURRENCIES, formatMoney } from './utils/currency';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('explore');
+  const [currency, setCurrency] = useState('USD');
   const [user, setUser] = useState(null);
   const [authError, setAuthError] = useState('');
   const [needsBrowserSignIn, setNeedsBrowserSignIn] = useState(false);
@@ -253,6 +255,18 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <select
+              aria-label="Display Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-xs focus:border-teal-600 focus:outline-none"
+            >
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
             <GuidedTour onNavigateTab={setActiveTab} />
             {user ? (
               <div className="flex items-center gap-2.5">
@@ -289,7 +303,7 @@ export default function App() {
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                JCI & NABH Accredited • Save 65%–85% All-Inclusive
+                NABH, JCI &amp; NABL Accredited • Medical Value Travel (MVT) India
               </span>
               <h1 className="mt-4 text-4xl font-normal tracking-tight text-white sm:text-5xl">
                 World-class surgery in India, planned with flights, rides &
@@ -312,7 +326,7 @@ export default function App() {
                 </button>
                 <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs text-teal-100">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  End-to-end plans from ~$5,900
+                  End-to-end plans from ~{formatMoney(5900, currency)}
                 </div>
               </div>
             </div>
@@ -378,6 +392,7 @@ export default function App() {
             hospitals={hospitals}
             treatments={treatments}
             loadingCatalog={loadingCatalog}
+            currency={currency}
             onBookVirtual={(treatment, hospital) =>
               setConsultContext({ treatment, hospital })
             }
@@ -398,6 +413,7 @@ export default function App() {
           <TravelPlanner
             hospitals={hospitals}
             treatments={treatments}
+            currency={currency}
             initialTreatment={plannerContext.treatment}
             initialHospital={plannerContext.hospital}
             presetRoadPlanId={plannerContext.presetRoadPlanId}

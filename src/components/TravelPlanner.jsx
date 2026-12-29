@@ -18,6 +18,7 @@ import {
   OperationType,
   signInWithGoogle,
 } from '../firebase';
+import { formatMoney } from '../utils/currency';
 
 const ORIGIN_HUBS = [
   { country: 'Ireland', city: 'Dublin', airport: 'DUB', baseFlightUsd: 710 },
@@ -120,6 +121,7 @@ const HOTEL_TIERS = [
 export default function TravelPlanner({
   hospitals,
   treatments,
+  currency = 'USD',
   initialTreatment,
   initialHospital,
   presetRoadPlanId,
@@ -719,13 +721,13 @@ export default function TravelPlanner({
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-slate-700">
               <div className="font-bold text-[#0B3B36]">
-                e-Medical Visa &amp; Documents Checklist
+                e-Medical Visa (M-Visa) &amp; Documents Checklist
               </div>
               <ul className="mt-2 space-y-1.5">
                 <li>• Passport valid for 6+ months from {arrivalDate}</li>
                 <li>• Hospital Visa Invitation Letter from {selectedHospital?.name}</li>
-                <li>• Recent MRI, CT, ECG, or blood lab reports (PDF)</li>
-                <li>• Companion Medical Attendant e-Visa (up to 2 people)</li>
+                <li>• Recent MRI, CT, ECG, or NABL lab reports (PDF)</li>
+                <li>• Companion Medical Attendant e-Visa (MX-Visa, up to 2 people)</li>
               </ul>
               <a
                 href="https://indianvisaonline.gov.in/evisa/tvoa.html"
@@ -740,23 +742,23 @@ export default function TravelPlanner({
 
             <div className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-slate-700">
               <div className="font-bold text-[#0B3B36]">
-                Day-by-Day Journey Summary
+                Day-by-Day Clinical &amp; Travel Summary
               </div>
               <ul className="mt-2 space-y-1.5">
                 <li>
-                  <strong>Pre-Travel:</strong> Virtual Consult with {selectedTreatment?.doctorName}
+                  <strong>Pre-Travel OPD:</strong> Tele-Consult with {selectedTreatment?.doctorName}
                 </li>
                 <li>
                   <strong>{arrivalDate}:</strong> Land at {selectedHospital?.airportCode} • {roadPlan.provider} pickup • SIM &amp; Forex
                 </li>
                 <li>
-                  <strong>Hospital Care:</strong> {selectedTreatment?.name} ({selectedTreatment?.stayDaysHospital}d)
+                  <strong>IPD &amp; PAC:</strong> {selectedTreatment?.name} ({selectedTreatment?.stayDaysHospital}d IPD/ICU)
                 </li>
                 <li>
-                  <strong>Recovery:</strong> {hotelNights}d {hotelTier.tier} + {mealPlan.name}
+                  <strong>Post-Discharge:</strong> {hotelNights}d {hotelTier.tier} + {mealPlan.name}
                 </li>
                 <li>
-                  <strong>{returnDate}:</strong> Fit-to-Fly clearance → {selectedHospital?.airportCode} to {origin.airport}
+                  <strong>{returnDate}:</strong> Discharge Summary &amp; Fit-to-Fly → {selectedHospital?.airportCode} to {origin.airport}
                 </li>
               </ul>
             </div>
@@ -791,7 +793,7 @@ export default function TravelPlanner({
                 Outbound Flight ({origin.airport} → {selectedHospital?.airportCode})
               </span>
               <span className="font-semibold text-slate-900">
-                ${outboundFlightUsd.toLocaleString()}
+                {formatMoney(outboundFlightUsd, currency)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -799,7 +801,7 @@ export default function TravelPlanner({
                 Ola, Uber &amp; Rapido ({hotelNights}d)
               </span>
               <span className="font-semibold text-slate-900">
-                ${localTransportUsd.toLocaleString()}
+                {formatMoney(localTransportUsd, currency)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -807,7 +809,7 @@ export default function TravelPlanner({
                 Recovery Hotel ({hotelNights} nights)
               </span>
               <span className="font-semibold text-slate-900">
-                ${totalHotelUsd.toLocaleString()}
+                {formatMoney(totalHotelUsd, currency)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -815,7 +817,7 @@ export default function TravelPlanner({
                 Food &amp; Recovery Meals ({hotelNights}d)
               </span>
               <span className="font-semibold text-slate-900">
-                ${totalMealUsd.toLocaleString()}
+                {formatMoney(totalMealUsd, currency)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -823,7 +825,7 @@ export default function TravelPlanner({
                 Return Flight ({selectedHospital?.airportCode} → {origin.airport})
               </span>
               <span className="font-semibold text-slate-900">
-                ${returnFlightUsd.toLocaleString()}
+                {formatMoney(returnFlightUsd, currency)}
               </span>
             </div>
           </div>
@@ -833,7 +835,7 @@ export default function TravelPlanner({
               Total India Trip + Care
             </span>
             <span className="text-2xl font-extrabold text-teal-700">
-              ${totalPackageUsd.toLocaleString()}
+              {formatMoney(totalPackageUsd, currency)}
             </span>
           </div>
 

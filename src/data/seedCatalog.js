@@ -120,7 +120,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 10,
     successRate: '98.6%',
     doctorName: 'Dr. M. R. Girinath',
-    doctorTitle: 'Chief Cardiothoracic Surgeon'
+    doctorTitle: 'MBBS, MS, MCh — Chief Cardiothoracic Surgeon (NMC Reg.)'
   },
   {
     id: 'tavr-medanta-delhi',
@@ -130,7 +130,7 @@ export const TREATMENTS_SEED = [
     category: 'Cardiac',
     name: 'Minimally Invasive Valve Replacement (TAVR)',
     description:
-      'Catheter-based aortic valve replacement without open-chest sternotomy, enabling rapid mobilization and shorter recovery.',
+      'Catheter-based aortic valve replacement without open-chest sternotomy, including NABL diagnostics, ICU care, and rapid mobilization.',
     indiaCostUsd: 18500,
     usCostUsd: 145000,
     ukCostUsd: 52000,
@@ -138,7 +138,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 7,
     successRate: '98.2%',
     doctorName: 'Dr. Naresh Trehan',
-    doctorTitle: 'Chairman, Heart Institute'
+    doctorTitle: 'MBBS, Diplomate ABCS — Chairman, Heart Institute'
   },
   {
     id: 'tkr-manipal-blr',
@@ -148,7 +148,7 @@ export const TREATMENTS_SEED = [
     category: 'Orthopedics',
     name: 'Robotic Bilateral Knee Replacement',
     description:
-      'Mako robotic-arm assisted total knee arthroplasty for both knees with 10 sessions of guided physiotherapy.',
+      'Mako robotic-arm assisted total knee arthroplasty for both knees with IPD ward stay, PAC evaluation, and 10 physiotherapy sessions.',
     indiaCostUsd: 7800,
     usCostUsd: 68000,
     ukCostUsd: 29500,
@@ -156,7 +156,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 12,
     successRate: '99.1%',
     doctorName: 'Dr. Vidyadhara S.',
-    doctorTitle: 'Head of Robotic Orthopedics'
+    doctorTitle: 'MBBS, MS (Ortho), DNB — Head of Robotic Orthopedics'
   },
   {
     id: 'spine-kokilaben-bom',
@@ -166,7 +166,7 @@ export const TREATMENTS_SEED = [
     category: 'Neurosurgery',
     name: 'Endoscopic Lumbar Spine & Brain Neurosurgery',
     description:
-      'Keyhole micro-discectomy, spinal decompression, and cranial neuro-navigation using intra-operative MRI for rapid recovery.',
+      'Keyhole micro-discectomy, spinal decompression, and cranial neuro-navigation using intra-operative MRI and neuro-ICU care.',
     indiaCostUsd: 5400,
     usCostUsd: 58000,
     ukCostUsd: 24000,
@@ -174,7 +174,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 8,
     successRate: '97.8%',
     doctorName: 'Dr. Abhaya Kumar',
-    doctorTitle: 'Director, Neurosurgery & Spine'
+    doctorTitle: 'MBBS, MS, MCh, FRCS — Director, Neurosurgery & Spine'
   },
   {
     id: 'cyberknife-kokilaben-bom',
@@ -184,7 +184,7 @@ export const TREATMENTS_SEED = [
     category: 'Oncology',
     name: 'Precision Robotic Tumor Surgery & IMRT',
     description:
-      'Multidisciplinary tumor board review, da Vinci robotic resection, and targeted radiation therapy planning.',
+      'Multidisciplinary tumor board review, da Vinci robotic resection, NABL histopathology, and targeted radiation therapy planning.',
     indiaCostUsd: 9200,
     usCostUsd: 89000,
     ukCostUsd: 36000,
@@ -192,7 +192,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 14,
     successRate: '95.4%',
     doctorName: 'Dr. Rajesh Mistry',
-    doctorTitle: 'Director, Surgical Oncology'
+    doctorTitle: 'MBBS, MS — Director, Surgical Oncology'
   },
   {
     id: 'liver-transplant-medanta',
@@ -202,7 +202,7 @@ export const TREATMENTS_SEED = [
     category: 'Transplant',
     name: 'Living Donor Liver Transplant Package',
     description:
-      'Complete donor-recipient evaluation, legal authorization support, dual-team surgery, and 21-day intensive post-transplant monitoring.',
+      'Complete donor-recipient evaluation, NOTTO/state authorization support, dual-team surgery, and 21-day intensive post-transplant monitoring.',
     indiaCostUsd: 28500,
     usCostUsd: 575000,
     ukCostUsd: 165000,
@@ -210,7 +210,7 @@ export const TREATMENTS_SEED = [
     recoveryDaysHotel: 21,
     successRate: '95.0%',
     doctorName: 'Dr. Arvinder Singh Soin',
-    doctorTitle: 'Chairman, Liver Transplantation'
+    doctorTitle: 'MBBS, MS, FRCS — Chairman, Liver Transplantation'
   },
   {
     id: 'aig-robotic-gi-hyd',

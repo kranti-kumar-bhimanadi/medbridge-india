@@ -4,8 +4,10 @@ import {
   Building2,
   CheckCircle2,
   ExternalLink,
+  FileCheck2,
   Globe2,
   HeartPulse,
+  Languages,
   MapPin,
   Plane,
   Scale,
@@ -18,6 +20,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { formatMoney } from '../utils/currency';
 
 const CATEGORIES = [
   'All',
@@ -219,6 +222,7 @@ export default function HospitalExplorer({
   hospitals,
   treatments,
   loadingCatalog,
+  currency = 'USD',
   onBookVirtual,
   onPlanTravel,
 }) {
@@ -383,7 +387,7 @@ export default function HospitalExplorer({
                       {plan.title}
                     </h3>
                     <div className="mt-1 text-xs font-semibold text-emerald-700">
-                      Save ~${savedUsd.toLocaleString()} vs. US surgery alone
+                      Save ~{formatMoney(savedUsd, currency)} vs. US surgery alone
                     </div>
                     <ul className="mt-3 space-y-1.5 text-[11px] text-slate-600">
                       {plan.breakdown.map((line) => (
@@ -582,6 +586,62 @@ export default function HospitalExplorer({
         )}
       </section>
 
+      {/* Indian MVT Standards: Inspired by top Medical Value Travel portals */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0B3B36]">
+            <FileCheck2 className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              Free Written 2nd Opinion
+            </div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+              48-hour NMC specialist review &amp; itemized estimate before you book flights.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+            <ShieldCheck className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              Hospital Visa Invitation Letter
+            </div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+              e-FRRO pre-validated VIL for Indian e-Medical Visa &amp; 2 MX-Visa attendants.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+            <Languages className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              24/7 Multilingual Care Desk
+            </div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+              Interpreters in English, Arabic, French, Russian, Swahili &amp; Bengali.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800">
+            <Plane className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              Airport Meet, SIM &amp; Forex
+            </div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+              Complimentary hospital pickup, local SIM, and Ola/Uber/Rapido recovery rides.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Two-Way Discovery Model: Famous Hospitals OR Famous Doctors */}
       <section>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -593,8 +653,8 @@ export default function HospitalExplorer({
             </h2>
             <p className="text-sm text-slate-500">
               {discoveryMode === 'hospitals'
-                ? 'JCI & NABH certified centers with robotic suites and international desks'
-                : 'Padma-awarded & internationally trained surgeons available for pre-travel video consults'}
+                ? 'NABH, JCI & NABL certified centers with robotic OT suites and international desks'
+                : 'NMC-registered & Padma-awarded specialists (MBBS, MS, MCh, DM) for pre-travel OPD tele-consults'}
             </p>
           </div>
 
@@ -863,7 +923,7 @@ export default function HospitalExplorer({
                             Surgery Only
                           </div>
                           <div className="mt-0.5 text-lg font-bold text-[#0B3B36]">
-                            ${t.indiaCostUsd.toLocaleString()}
+                            {formatMoney(t.indiaCostUsd, currency)}
                           </div>
                         </div>
                         <div>
@@ -871,7 +931,7 @@ export default function HospitalExplorer({
                             Est. All-In Trip
                           </div>
                           <div className="mt-0.5 text-lg font-bold text-slate-900">
-                            ~${estAllInUsd.toLocaleString()}
+                            ~{formatMoney(estAllInUsd, currency)}
                           </div>
                         </div>
                         <div>
@@ -879,10 +939,10 @@ export default function HospitalExplorer({
                             US / UK Alone
                           </div>
                           <div className="mt-0.5 text-xs font-semibold text-slate-500 line-through">
-                            ${t.usCostUsd.toLocaleString()} US
+                            {formatMoney(t.usCostUsd, currency)} US
                           </div>
                           <div className="text-[11px] font-semibold text-slate-400 line-through">
-                            ${t.ukCostUsd.toLocaleString()} UK
+                            {formatMoney(t.ukCostUsd, currency)} UK
                           </div>
                         </div>
                       </div>

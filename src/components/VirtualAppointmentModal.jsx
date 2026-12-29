@@ -48,6 +48,7 @@ export default function VirtualAppointmentModal({
   const [preferredSlotUtc, setPreferredSlotUtc] = useState(TIME_SLOTS_UTC[1]);
   const [videoPlatform, setVideoPlatform] = useState('Google Meet');
   const [medicalNotes, setMedicalNotes] = useState('');
+  const [requestVisaLetter, setRequestVisaLetter] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [needsBrowserSignIn, setNeedsBrowserSignIn] = useState(false);
@@ -67,6 +68,16 @@ export default function VirtualAppointmentModal({
         if (!currentUser) return;
       }
 
+      const combinedNotes = [
+        requestVisaLetter
+          ? '[Requested: Free Written 2nd Opinion + Hospital Visa Invitation Letter (e-Medical / MX-Visa)]'
+          : '',
+        medicalNotes.trim(),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, 1200);
+
       const payload = {
         ownerId: currentUser.uid,
         patientName: (patientName || currentUser.displayName || 'International Patient').slice(0, 120),
@@ -79,7 +90,7 @@ export default function VirtualAppointmentModal({
         doctorName: treatment.doctorName,
         preferredDate,
         preferredSlotUtc,
-        medicalNotes: medicalNotes.trim().slice(0, 1200),
+        medicalNotes: combinedNotes,
         videoPlatform,
         status: 'Scheduled',
         createdAt: new Date().toISOString(),
@@ -262,6 +273,43 @@ export default function VirtualAppointmentModal({
               placeholder="Share diagnosis summary, current medications, or whether you need a medical visa invitation letter..."
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
             />
+          </div>
+
+          <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3 text-xs text-slate-700">
+            <label className="flex cursor-pointer items-start gap-2.5">
+              <input
+                type="checkbox"
+                checked={requestVisaLetter}
+                onChange={(e) => setRequestVisaLetter(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+              />
+              <span>
+                <strong className="text-teal-950">
+                  Request Free Written 2nd Opinion &amp; Hospital Visa Invitation Letter (VIL)
+                </strong>
+                <span className="mt-0.5 block text-[11px] text-slate-600">
+                  Issued on hospital letterhead &amp; pre-validated for India&apos;s{' '}
+                  <a
+                    href="https://indianvisaonline.gov.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-teal-800 underline"
+                  >
+                    e-Medical Visa
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://indianfrro.gov.in/frro/medicalvaluetravel"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-teal-800 underline"
+                  >
+                    e-FRRO Medical &amp; Ayush Portal
+                  </a>
+                  .
+                </span>
+              </span>
+            </label>
           </div>
 
           {errorMsg && (
