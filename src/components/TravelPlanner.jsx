@@ -764,6 +764,94 @@ export default function TravelPlanner({
             </div>
           </div>
         </div>
+
+        {/* Stage 7: Smart Partner Comparison & End-to-End Trip Cost Conclusion */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                7. Save Money vs. High-Rated Options &amp; Trip Cost Conclusion
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Compare cheapest vs. highest-rated cab, hotel, and food partners before you book
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-[#FAF9F6] p-3.5 text-xs">
+              <div className="font-bold text-[#0B3B36]">Cabs &amp; Local Rides</div>
+              <div className="mt-2 space-y-1.5 text-[11px]">
+                <div className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
+                  <strong>Cheapest:</strong> Rapido / Ola Mini (~{formatMoney(Math.round(localTransportUsd * 0.72), currency)})
+                </div>
+                <div className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
+                  <strong>High-Rated (★ 4.8+):</strong> Uber Premier / Sedan (~{formatMoney(Math.round(localTransportUsd * 1.25), currency)})
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-[#FAF9F6] p-3.5 text-xs">
+              <div className="font-bold text-[#0B3B36]">Recovery Hotels ({hotelNights}n)</div>
+              <div className="mt-2 space-y-1.5 text-[11px]">
+                <div className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
+                  <strong>Cheapest:</strong> MakeMyTrip / Serviced Suite ({formatMoney(HOTEL_TIERS[0].nightlyUsd * hotelNights, currency)})
+                </div>
+                <div className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
+                  <strong>High-Rated (★ 4.7+):</strong> Booking.com / Agoda 5★ ({formatMoney(HOTEL_TIERS[2].nightlyUsd * hotelNights, currency)})
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-[#FAF9F6] p-3.5 text-xs">
+              <div className="font-bold text-[#0B3B36]">Food &amp; Recovery Meals</div>
+              <div className="mt-2 space-y-1.5 text-[11px]">
+                <div className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
+                  <strong>Cheapest:</strong> Swiggy / Hospital Tiffin ({formatMoney(MEAL_PLANS[0].dailyUsd * hotelNights * passengers, currency)})
+                </div>
+                <div className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
+                  <strong>High-Rated (★ 4.6+):</strong> Zomato / Dietician Menu ({formatMoney(MEAL_PLANS[2].dailyUsd * hotelNights * passengers, currency)})
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* End-to-End Trip Cost Conclusion */}
+          <div className="mt-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-[#0B3B36] to-[#0F524B] p-5 text-white">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              End-to-End Trip Cost Conclusion
+            </div>
+            <div className="mt-2 grid gap-4 sm:grid-cols-3">
+              <div>
+                <div className="text-[11px] text-teal-100">All-In India Care + Travel</div>
+                <div className="text-2xl font-extrabold text-white">
+                  {formatMoney(totalPackageUsd, currency)}
+                </div>
+                <div className="text-[10px] text-teal-200">
+                  Surgery + Flights + Cabs + {hotelNights}n Hotel + Food
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-teal-100">US / UK Surgery Alone</div>
+                <div className="text-lg font-bold text-teal-100 line-through">
+                  {formatMoney(selectedTreatment?.usCostUsd || 0, currency)} US
+                </div>
+                <div className="text-xs font-semibold text-teal-200 line-through">
+                  {formatMoney(selectedTreatment?.ukCostUsd || 0, currency)} UK
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-emerald-200">Your Total Net Savings</div>
+                <div className="text-2xl font-extrabold text-emerald-300">
+                  {formatMoney(netSavingsUsd, currency)}
+                </div>
+                <div className="text-[10px] text-emerald-100">
+                  Save ~{selectedTreatment?.usCostUsd ? Math.max(0, Math.round((netSavingsUsd / selectedTreatment.usCostUsd) * 100)) : 0}% even with full travel &amp; stay
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Right Column: Live Cost & Savings Summary */}
@@ -771,7 +859,7 @@ export default function TravelPlanner({
         <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
             <Sparkles className="h-3.5 w-3.5" />
-            Save ${netSavingsUsd.toLocaleString()} vs. US Surgery Alone
+            Save {formatMoney(netSavingsUsd, currency)} vs. US Surgery Alone
           </span>
 
           <h3 className="mt-3 text-lg font-bold text-slate-900">
@@ -982,12 +1070,30 @@ export default function TravelPlanner({
                 <ExternalLink className="h-3 w-3 text-[#0F524B]" />
               </a>
               <a
+                href="https://www.makemytrip.com/hotels/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-[#FAF9F6] px-3 py-2 text-[11px] font-semibold text-slate-800 hover:border-[#0F524B] hover:bg-teal-50/40"
+              >
+                <span>MakeMyTrip Hotels</span>
+                <ExternalLink className="h-3 w-3 text-[#0F524B]" />
+              </a>
+              <a
                 href="https://www.zomato.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-[#FAF9F6] px-3 py-2 text-[11px] font-semibold text-slate-800 hover:border-[#0F524B] hover:bg-teal-50/40"
               >
                 <span>Zomato Meals</span>
+                <ExternalLink className="h-3 w-3 text-[#0F524B]" />
+              </a>
+              <a
+                href="https://www.swiggy.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-[#FAF9F6] px-3 py-2 text-[11px] font-semibold text-slate-800 hover:border-[#0F524B] hover:bg-teal-50/40"
+              >
+                <span>Swiggy Meals</span>
                 <ExternalLink className="h-3 w-3 text-[#0F524B]" />
               </a>
             </div>

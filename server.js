@@ -311,13 +311,19 @@ async function buildConciergeReply(message) {
     q.includes('ola') ||
     q.includes('uber') ||
     q.includes('rapido') ||
+    q.includes('cab') ||
     q.includes('road') ||
     q.includes('taxi') ||
     q.includes('airport')
   ) {
     return {
-      reply: `We coordinate door-to-door ground transport in India through Uber Premier, Ola Prime / Care SUV, and Rapido:\n\n• Airport Pickup: Meet-and-greet at DEL, BOM, MAA, BLR, or HYD International Arrivals (~$18–$30).\n• Daily Hospital & Errand Rides: Pre-planned Uber, Ola, and Rapido rides between your recovery hotel, hospital, and pharmacies (~$12–$22/day).\n• Direct Partner Links: Launch Uber, Ola, or Rapido directly from the Unified Planner.`,
+      reply: `We coordinate door-to-door ground transport in India with both budget-saving and high-rated options:\n\n• Cheapest Option: Rapido / Ola Mini (~$8–$14/day) for short clinic & pharmacy trips.\n• High-Rated Comfort (★ 4.8+): Uber Premier / Hospital Sedan (~$18–$30 airport pickup, ~$15–$22/day).\n\nClick any partner below to book directly:`,
       webSources,
+      partnerLinks: [
+        { label: 'Rapido (Cheapest)', url: 'https://www.rapido.bike/' },
+        { label: 'Ola Cabs', url: 'https://book.olacabs.com/' },
+        { label: 'Uber Premier (★ 4.8+)', url: 'https://m.uber.com/' },
+      ],
       suggestedAction: {
         type: 'open_planner',
         label: 'Open Travel & Road Planner',
@@ -338,6 +344,8 @@ async function buildConciergeReply(message) {
     q.includes('food') ||
     q.includes('meal') ||
     q.includes('flight') ||
+    q.includes('book') ||
+    q.includes('appointment') ||
     q.includes('budget')
   ) {
     const visaOrWeb =
@@ -345,12 +353,29 @@ async function buildConciergeReply(message) {
         ? `\n\nLive Info (${webSources[0].title}): ${webSources[0].snippet}...`
         : '';
     return {
-      reply: `Yes—you can plan a complete end-to-end trip from Ireland (Dublin DUB) or the UK (London LHR / Manchester MAN) to India and back, including 3-day express diagnostic/robotic visits to AIG Hospitals, Hyderabad:\n\n1. Flights: Dublin/London -> Hyderabad (HYD) & return.\n2. Road Rides: Ola, Uber & Rapido from HYD airport to Gachibowli (~32 km).\n3. Recovery Hotel & Food: Select 3-Day Express (3 nights) + therapeutic meals.\n4. Direct Hospital & Partner Links: Book Virtual Consult + Google Flights, Skyscanner, MakeMyTrip, Booking.com, Uber, Ola & Rapido.${visaOrWeb}`,
+      reply: `Here is your end-to-end India Care + Travel booking & savings guide (65–80% cheaper than US/UK surgery alone):\n\n• Flights: Compare Skyscanner / MakeMyTrip (budget) vs. Google Flights (best routes).\n• Cabs: Rapido / Ola Mini (cheapest) vs. Uber Premier ★ 4.8+ (comfort).\n• Hotels: MakeMyTrip Hotels (budget serviced suites) vs. Booking.com / Agoda (4★–5★ verified).\n• Food: Swiggy / Hospital Tiffin (cheapest) vs. Zomato / Dietician Menu (top-rated).\n• Appointments & Visa: Book a free pre-travel virtual consult & Hospital Visa Invitation Letter (e-Medical Visa).${visaOrWeb}\n\nUse the direct partner links below or open the Unified Planner for your exact End-to-End Trip Cost Conclusion:`,
       webSources,
+      partnerLinks: [
+        { label: 'Google Flights', url: 'https://www.google.com/travel/flights' },
+        { label: 'Skyscanner', url: 'https://www.skyscanner.com/' },
+        { label: 'MakeMyTrip Hotels', url: 'https://www.makemytrip.com/hotels/' },
+        { label: 'Booking.com', url: 'https://www.booking.com/' },
+        { label: 'Agoda Hotels', url: 'https://www.agoda.com/' },
+        { label: 'Zomato Meals', url: 'https://www.zomato.com/' },
+        { label: 'Swiggy Meals', url: 'https://www.swiggy.com/' },
+        { label: 'Uber', url: 'https://m.uber.com/' },
+        { label: 'Ola', url: 'https://book.olacabs.com/' },
+        { label: 'Rapido', url: 'https://www.rapido.bike/' },
+      ],
+      consultAction: {
+        type: 'book_virtual',
+        treatmentId: 'aig-robotic-gi-hyd',
+        label: 'Book Virtual Doctor Consult',
+      },
       suggestedAction: {
         type: 'plan_treatment',
         treatmentId: 'aig-robotic-gi-hyd',
-        label: 'Plan 3-Day AIG Hyderabad Trip',
+        label: 'Open End-to-End Budget Planner',
       },
     };
   }

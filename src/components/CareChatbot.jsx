@@ -69,6 +69,7 @@ export default function CareChatbot({
           hospitalLink: data.hospitalLink || null,
           hospitalName: data.hospitalName || null,
           deskPhone: data.deskPhone || null,
+          partnerLinks: data.partnerLinks || [],
           livePlaces: data.livePlaces || [],
           webSources: data.webSources || [],
         },
@@ -167,7 +168,8 @@ export default function CareChatbot({
                   (m.consultAction ||
                     m.suggestedAction ||
                     m.hospitalLink ||
-                    m.deskPhone) && (
+                    m.deskPhone ||
+                    (m.partnerLinks && m.partnerLinks.length > 0)) && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {m.consultAction && (
                         <button
@@ -209,6 +211,18 @@ export default function CareChatbot({
                           Call PA
                         </a>
                       )}
+                      {(m.partnerLinks || []).map((partner) => (
+                        <a
+                          key={partner.label}
+                          href={partner.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-900 hover:border-teal-600"
+                        >
+                          {partner.label}
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ))}
                       {(m.livePlaces || []).map((place) => (
                         <a
                           key={place.id}
